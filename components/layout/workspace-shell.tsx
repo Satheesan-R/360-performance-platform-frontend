@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import ProfileMenu from "./profile-menu";
+import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import ProtectedRoute from "@/components/auth/protected-route";
 import type { UserRole } from "@/types/auth";
-import { clearSession, getCurrentUser } from "@/lib/auth";
 import EmployeeReviewNotifications from "./employee-review-notifications";
 import TemplateApprovalNotificationBell, { TemplateApprovalNotificationsProvider } from "./template-approval-notifications";
 
@@ -27,14 +27,7 @@ export default function WorkspaceShell({
   navigation: WorkspaceNavigationItem[];
 }) {
   const pathname = usePathname();
-  const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
-  const user = getCurrentUser();
-
-  function logout() {
-    clearSession();
-    router.replace("/login");
-  }
 
   const workspace = (
       <div className="min-h-screen bg-slate-50 text-slate-900 lg:flex">
@@ -87,20 +80,6 @@ export default function WorkspaceShell({
               );
             })}
           </nav>
-
-          <div className="border-t border-slate-200 p-4">
-            <div className="mb-3 rounded-xl bg-slate-100 px-4 py-3">
-              <p className="text-xs text-slate-500">Signed in as</p>
-              <p className="mt-1 truncate text-sm font-medium">{user?.email}</p>
-            </div>
-            <button
-              type="button"
-              onClick={logout}
-              className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-blue-700 transition hover:bg-blue-50"
-            >
-              Log out
-            </button>
-          </div>
         </aside>
 
         <div className="min-w-0 flex-1">
@@ -126,9 +105,7 @@ export default function WorkspaceShell({
             <div className="flex items-center gap-2">
               {role === "employee" && <EmployeeReviewNotifications />}
               {role === "admin" && <TemplateApprovalNotificationBell role="admin" />}
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700">
-                {initials}
-              </div>
+              <ProfileMenu initials={initials} />
             </div>
           </header>
           <div className={role === "employee" ? "px-4 py-5 sm:px-5 sm:py-8 lg:px-6" : "p-5 sm:p-8"}>{children}</div>

@@ -1,11 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import TemplateApprovalNotificationBell, { TemplateApprovalNotificationsProvider } from "./template-approval-notifications";
 import { useState, type ReactNode } from "react";
 import ProtectedRoute from "@/components/auth/protected-route";
-import { clearSession } from "@/lib/auth";
 import HrProfileMenu from "./hr-profile-menu";
 
 const navigation = [
@@ -42,18 +41,12 @@ function SidebarIcon({ icon, active }: { icon: string; active: boolean }) {
 
 export default function HrShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
-
-  function logout() {
-    clearSession();
-    router.replace("/login");
-  }
 
   return (
     <ProtectedRoute role="hr">
       <TemplateApprovalNotificationsProvider role="hr">
-      <div className="min-h-screen bg-slate-50 text-slate-900 lg:flex">
+      <div className="hr-workspace min-h-screen bg-slate-50 text-slate-900 lg:flex">
         {menuOpen && (
           <button
             type="button"
@@ -114,7 +107,7 @@ export default function HrShell({ children }: { children: ReactNode }) {
             <div className="flex min-w-0 items-center gap-2">
               <TemplateApprovalNotificationBell role="hr" />
               <span aria-hidden="true" className="h-6 w-px shrink-0 bg-slate-200" />
-              <HrProfileMenu onLogout={logout} />
+              <HrProfileMenu />
             </div>
           </header>
 
