@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import ProfileMenu from "./profile-menu";
+import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import ProtectedRoute from "@/components/auth/protected-route";
 import { useOrganizationResource } from "@/hooks/use-organization-resource";
-import { clearSession, getCurrentUser } from "@/lib/auth";
 import { getPendingTemplateApprovals } from "@/services/review-template.service";
 
 const ApprovalContext = createContext({
@@ -31,7 +31,6 @@ export function useApprovalNotifications(onChange: () => void) {
 
 function Workspace({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const { data: pendingCount, error, reload } = useOrganizationResource(loadCount);
 
@@ -96,22 +95,6 @@ function Workspace({ children }: { children: ReactNode }) {
             </Link>
           ))}
         </nav>
-        <div className="border-t border-slate-200 p-4">
-          <div className="mb-3 rounded-xl bg-slate-50 px-4 py-3">
-            <p className="text-xs text-slate-600">Signed in as Admin</p>
-            <p className="mt-1 truncate text-sm font-medium">{getCurrentUser()?.email}</p>
-          </div>
-          <button
-            type="button"
-            className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100"
-            onClick={() => {
-              clearSession();
-              router.replace("/login");
-            }}
-          >
-            Log out
-          </button>
-        </div>
       </aside>
       <div className="min-w-0 flex-1">
         <header className="sticky top-0 z-20 flex h-20 items-center justify-between border-b border-slate-200 bg-white/95 px-5 backdrop-blur sm:px-8">
@@ -131,9 +114,7 @@ function Workspace({ children }: { children: ReactNode }) {
               <p className="text-sm text-slate-500">Manage template approvals</p>
             </div>
           </div>
-          <div aria-label="Admin" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700">
-            AD
-          </div>
+          <ProfileMenu initials="AD" />
         </header>
         <main className="p-5 sm:p-8">
           <ApprovalContext.Provider value={{ pendingCount, refresh: reload }}>{children}</ApprovalContext.Provider>
