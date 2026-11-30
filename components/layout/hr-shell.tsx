@@ -1,57 +1,52 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
+import TemplateApprovalNotificationBell, { TemplateApprovalNotificationsProvider } from "./template-approval-notifications";
 import { useState, type ReactNode } from "react";
 import ProtectedRoute from "@/components/auth/protected-route";
-import { clearSession, getCurrentUser } from "@/lib/auth";
-import { organizationNavigation } from "@/components/organization/navigation";
-import { frameworkNavigation } from "@/components/performance-framework/navigation";
+import HrProfileMenu from "./hr-profile-menu";
 
 const navigation = [
-  { label: "Dashboard", href: "/hr/dashboard", short: "DB" },
-  { label: "Employee Onboarding", href: "/hr/onboarding", short: "EO" },
-  { label: "Organization", href: "/hr/organization", short: "OR" },
+  { label: "Dashboard", href: "/hr/dashboard", icon: "▦" },
+  { label: "Employee Onboarding", href: "/hr/onboarding", icon: "♙" },
+  { label: "Organization", href: "/hr/organization", icon: "▥" },
   {
     label: "Performance Framework",
     href: "/hr/performance-framework",
-    short: "PF",
+    icon: "▤",
   },
-  { label: "Review Cycles", href: "/hr/review-cycles", short: "RC" },
-  { label: "Goals & OKRs", href: "/hr/goals", short: "GO" },
-  { label: "Normalisation", href: "/hr/normalisation", short: "NM" },
+  { label: "Review Cycles", href: "/hr/review-cycles", icon: "⟳" },
+  { label: "My Reviews", href: "/hr/assigned-reviews", icon: "MR" },
+  { label: "Normalisation", href: "/hr/normalisation", icon: "⇄" },
   {
     label: "Promotion & Development",
     href: "/hr/promotion-development",
-    short: "PD",
+    icon: "↗",
   },
-  { label: "Analytics", href: "/hr/analytics", short: "AN" },
-  { label: "Audit", href: "/hr/audit", short: "AU" },
+  { label: "Analytics", href: "/hr/analytics", icon: "▂▅▇" },
+  { label: "Audit", href: "/hr/audit", icon: "✓" },
 ];
+
+function SidebarIcon({ icon, active }: { icon: string; active: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`grid size-8 shrink-0 place-items-center rounded-lg leading-none ${icon.length > 1 ? "text-xs" : "text-lg"} ${active ? "bg-blue-100 text-blue-700" : "bg-slate-100 text-slate-600"}`}
+    >
+      {icon}
+    </span>
+  );
+}
 
 export default function HrShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [organizationExpanded, setOrganizationExpanded] = useState<
-    boolean | null
-  >(null);
-  const [frameworkExpanded, setFrameworkExpanded] = useState<boolean | null>(
-    null,
-  );
-  const organizationActive =
-    pathname === "/hr/organization" || pathname.startsWith("/hr/organization/");
-  const organizationOpen = organizationExpanded ?? organizationActive;
-  const user = getCurrentUser();
-
-  function logout() {
-    clearSession();
-    router.replace("/login");
-  }
 
   return (
     <ProtectedRoute role="hr">
-      <div className="min-h-screen bg-slate-50 text-slate-900 lg:flex">
+      <TemplateApprovalNotificationsProvider role="hr">
+      <div className="hr-workspace min-h-screen bg-slate-50 text-slate-900 lg:flex">
         {menuOpen && (
           <button
             type="button"
@@ -64,9 +59,9 @@ export default function HrShell({ children }: { children: ReactNode }) {
         <aside
           className={`fixed inset-y-0 left-0 z-40 flex w-72 flex-col border-r border-slate-200 bg-white text-slate-700 transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${menuOpen ? "translate-x-0" : "-translate-x-full"}`}
         >
-          <div className="flex h-20 items-center justify-between border-b border-slate-200 px-6">
+          <div className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-slate-200 px-6">
             <div>
-              <p className="text-lg font-bold text-blue-700">360 Performance</p>
+              <p className="text-lg font-bold leading-tight text-blue-700">Perform 360</p>
               <p className="text-xs text-slate-500">Human Resources</p>
             </div>
             <button
@@ -79,140 +74,47 @@ export default function HrShell({ children }: { children: ReactNode }) {
             </button>
           </div>
 
-          <nav className="flex-1 space-y-1 overflow-y-auto px-4 py-6">
+          <nav className="flex-1 space-y-1 overflow-hidden px-4 py-6">
             {navigation.map((item) => {
               const active =
                 pathname === item.href || pathname.startsWith(item.href + "/");
-              if (
-                item.href === "/hr/organization" ||
-                item.href === "/hr/performance-framework"
-              ) {
-                const isOrganization = item.href === "/hr/organization";
-                const open = isOrganization
-                  ? organizationOpen
-                  : (frameworkExpanded ?? active);
-                const setExpanded = isOrganization
-                  ? setOrganizationExpanded
-                  : setFrameworkExpanded;
-                const children = isOrganization
-                  ? organizationNavigation
-                  : frameworkNavigation;
-                const submenuId = isOrganization
-                  ? "organization-submenu"
-                  : "framework-submenu";
-                return (
-                  <div key={item.href}>
-                    <button
-                      type="button"
-                      aria-expanded={open}
-                      aria-controls={submenuId}
-                      onClick={() => {
-                        setExpanded(!open);
-                        if (!open && !active) router.push(item.href);
-                      }}
-                      className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium transition ${active ? "bg-blue-50 text-blue-700" : "text-slate-600 hover:bg-blue-50 hover:text-blue-700"}`}
-                    >
-                      <span
-                        className={`flex h-8 w-8 items-center justify-center rounded-lg text-[10px] font-bold ${active ? "bg-blue-100" : "bg-slate-100"}`}
-                      >
-                        {item.short}
-                      </span>
-                      <span className="flex-1">{item.label}</span>
-                      <span
-                        aria-hidden="true"
-                        className={`transition-transform ${open ? "rotate-180" : ""}`}
-                      >
-                        ⌄
-                      </span>
-                    </button>
-                    <div
-                      id={submenuId}
-                      hidden={!open}
-                      className="ml-7 mt-2 space-y-1 border-l border-slate-200 pl-3"
-                    >
-                      {children.map((child) => (
-                        <Link
-                          key={child.href}
-                          href={child.href}
-                          onClick={() => setMenuOpen(false)}
-                          aria-current={
-                            pathname === child.href ? "page" : undefined
-                          }
-                          className={`block rounded-lg px-3 py-2.5 text-sm font-medium transition ${pathname === child.href || (child.href !== "/hr/organization" && pathname.startsWith(child.href + "/")) ? "bg-blue-50 text-blue-700" : "text-slate-600 hover:bg-blue-50 hover:text-blue-700"}`}
-                        >
-                          {child.label}
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-                );
-              }
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  onClick={() => {
-                    setMenuOpen(false);
-                    setOrganizationExpanded(null);
-                    setFrameworkExpanded(null);
-                  }}
+                  onClick={() => setMenuOpen(false)}
                   aria-current={pathname === item.href ? "page" : undefined}
                   className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition ${active ? "bg-blue-50 text-blue-700" : "text-slate-600 hover:bg-blue-50 hover:text-blue-700"}`}
                 >
-                  <span
-                    className={`flex h-8 w-8 items-center justify-center rounded-lg text-[10px] font-bold ${active ? "bg-blue-100" : "bg-slate-100"}`}
-                  >
-                    {item.short}
-                  </span>
+                  <SidebarIcon icon={item.icon} active={active} />
                   {item.label}
                 </Link>
               );
             })}
           </nav>
-
-          <div className="border-t border-slate-200 p-4">
-            <div className="mb-3 rounded-xl bg-slate-100 px-4 py-3">
-              <p className="text-xs text-slate-500">Signed in as HR</p>
-              <p className="mt-1 truncate text-sm font-medium">{user?.email}</p>
-            </div>
-            <button
-              type="button"
-              onClick={logout}
-              className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-blue-700 transition hover:bg-blue-50"
-            >
-              Log out
-            </button>
-          </div>
         </aside>
 
         <div className="min-w-0 flex-1">
-          <header className="sticky top-0 z-20 flex h-20 items-center justify-between border-b border-slate-200 bg-white/95 px-5 backdrop-blur sm:px-8">
-            <div className="flex items-center gap-4">
-              <button
-                type="button"
-                onClick={() => setMenuOpen(true)}
-                className="rounded-lg border border-slate-200 px-3 py-2 text-lg lg:hidden"
-                aria-label="Open menu"
-              >
-                ☰
-              </button>
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-blue-600">
-                  HR workspace
-                </p>
-                <p className="text-sm text-slate-500">
-                  Manage people and performance
-                </p>
-              </div>
-            </div>
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700">
-              HR
+          <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-5 backdrop-blur sm:px-8 lg:justify-end">
+            <button
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              className="rounded-lg border border-slate-200 px-3 py-2 text-lg lg:hidden"
+              aria-label="Open menu"
+            >
+              ☰
+            </button>
+            <div className="flex min-w-0 items-center gap-2">
+              <TemplateApprovalNotificationBell role="hr" />
+              <span aria-hidden="true" className="h-6 w-px shrink-0 bg-slate-200" />
+              <HrProfileMenu />
             </div>
           </header>
 
-          <div className="p-5 sm:p-8">{children}</div>
+          <div className="px-4 py-5 sm:px-5 sm:py-8 lg:px-12">{children}</div>
         </div>
       </div>
+      </TemplateApprovalNotificationsProvider>
     </ProtectedRoute>
   );
 }
