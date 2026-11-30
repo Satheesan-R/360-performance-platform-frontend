@@ -6,7 +6,11 @@ export default function LandingFooter() {
   return (
     <>
       <section id="get-started" className={styles.ctaSection}><div className={styles.container}><div className={styles.cta}>
-        <span className={styles.badge}>A performance process built around your policies</span><h2>Make performance management work your way.</h2><p>Configure your review process, align goals, evaluate performance, and manage performance decisions through one adaptable platform.</p>
+        <header>
+          <span className={styles.badge}>A performance process built around your policies</span>
+          <h2>Make performance management work your way.</h2>
+          <p>Configure your review process, align goals, evaluate performance, and manage performance decisions through one adaptable platform.</p>
+        </header>
         <div className={styles.actions}><a href="#request-access" className={styles.button}>Request Access →</a><a href="#platform" className={[styles.button, styles.secondary, styles.outlineAction].join(" ")}>Explore the Platform ↗</a></div>
         <div id="request-access" className={styles.accessInstructions} tabIndex={-1}><h3>Request your account from HR.</h3><p>Ask your organization&apos;s HR team to invite you using your company email. Follow the activation instructions in that email. Already invited? <Link href="/login">Log in</Link>.</p></div>
       </div></div></section>
