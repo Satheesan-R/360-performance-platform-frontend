@@ -45,7 +45,6 @@ export default function GoalsWorkspace() {
   const [notice, setNotice] = useState("");
   const [revision, setRevision] = useState(0);
   const [filters, setFilters] = useState<GoalFilters>({ page: 1 });
-  const [search, setSearch] = useState("");
   const [editor, setEditor] = useState<Editor | null>(null);
   const [history, setHistory] = useState<GoalKeyResult | null>(null);
   useEffect(() => {
@@ -67,10 +66,7 @@ export default function GoalsWorkspace() {
   function refresh() { setEditor(null); setHistory(null); setData(null); setError(""); setNotice("Changes saved to the server."); setRevision(value => value + 1); }
   function open(value: Editor) { setEditor(value); setNotice(""); }
   function filter(values: Partial<GoalFilters>) { setData(null); setError(""); setFilters(previous => ({ ...previous, ...values, page: 1 })); }
-  const visible = data?.goals.filter(goal => {
-    const owner = owners.find(person => person._id === goal.ownerEmployeeId);
-    return `${goal.title} ${goal.description} ${owner ? personName(owner) : goal.ownerEmployeeId} ${goal.keyResults.map(result => result.title).join(" ")}`.toLowerCase().includes(search.toLowerCase());
-  }) ?? [];
+  const visible = data?.goals ?? [];
   const editablePlans = plans.filter(plan => ["draft", "active"].includes(plan.status));
   const editorProps = { done: refresh, cancel: () => setEditor(null) };
 
@@ -87,15 +83,14 @@ export default function GoalsWorkspace() {
     {editor?.kind === "goal-status" && <ActionForm title={`Set “${editor.goal.title}” to ${editor.status}`} {...editorProps} submit={() => api.updateGoal(editor.goal._id, { status: editor.status })}><p className="text-sm text-slate-600">{editor.status === "cancelled" ? "This preserves the objective and its history. HR can reopen it while its plan is active." : "Activation needs an active plan. Completion requires every key result to reach its target."}</p></ActionForm>}
     {editor?.kind === "plan-status" && <ActionForm title={`Set “${editor.plan.name}” to ${editor.status}`} {...editorProps} submit={() => api.updateGoalPlan(editor.plan._id, { status: editor.status })}><p className="text-sm text-slate-600">{editor.status === "closed" ? "Closing freezes all objectives and check-ins in this plan. A closed plan cannot be reopened." : editor.status === "archived" ? "Archiving preserves history and permanently locks the plan." : "Activating allows objectives in this plan to become active and receive check-ins."}</p></ActionForm>}
     <section aria-label="Goal plans" className="rounded-2xl border border-slate-200 bg-white p-5"><h2 className="text-lg font-semibold">Goal plans</h2>{!optionsReady ? <p className="mt-3 text-sm text-slate-500">{optionsError ? "Plans unavailable." : "Loading plans…"}</p> : !plans.length ? <p className="mt-3 text-sm text-slate-500">Create a dated plan first, then add objectives and key results.</p> : <ul className="mt-4 space-y-3">{plans.map(plan => <li key={plan._id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 p-4"><div><p className="font-semibold">{plan.name} <span className="text-sm font-normal capitalize text-slate-500">({plan.status})</span></p><p className="text-sm text-slate-500">{date(plan.startDate)} – {date(plan.endDate)}</p></div>{plan.status !== "archived" && <button className={button} disabled={!!editor} onClick={() => open({ kind: "plan-status", plan, status: plan.status === "draft" ? "active" : plan.status === "active" ? "closed" : "archived" })}>{plan.status === "draft" ? "Activate plan" : plan.status === "active" ? "Close plan" : "Archive plan"}</button>}</li>)}</ul>}</section>
-    <section aria-label="Objective filters" className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 sm:grid-cols-2 xl:grid-cols-4">
-      <Field label="Search this page"><input type="search" value={search} onChange={event => setSearch(event.target.value)} className={control} placeholder="Title, owner or key result" /></Field>
+    <section aria-label="Objective filters" className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 sm:grid-cols-2 xl:grid-cols-3">
       <Field label="Goal plan"><select className={control} value={filters.planId ?? ""} onChange={event => filter({ planId: event.target.value || undefined })}><option value="">All plans</option>{plans.map(plan => <option key={plan._id} value={plan._id}>{plan.name}</option>)}</select></Field>
       <Field label="Scope"><select className={control} value={filters.level ?? ""} onChange={event => filter({ level: (event.target.value || undefined) as GoalFilters["level"] })}><option value="">All scopes</option>{["organization", "team", "individual"].map(value => <option key={value}>{value}</option>)}</select></Field>
       <Field label="Status"><select className={control} value={filters.status ?? ""} onChange={event => filter({ status: (event.target.value || undefined) as GoalFilters["status"] })}><option value="">All statuses</option>{["draft", "active", "completed", "cancelled"].map(value => <option key={value}>{value}</option>)}</select></Field>
     </section>
     {error ? <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-700">{error} <button className={button} onClick={() => { setError(""); setRevision(value => value + 1); }}>Retry objectives</button></p> : !data ? <p role="status" className="py-10 text-center text-slate-500">Loading objectives…</p> : <>
       <p className="text-sm text-slate-500">{data.pagination.total} objectives match the plan, scope and status filters. Showing {visible.length} on this page.</p>
-      {!visible.length && <p className="rounded-xl border border-dashed border-slate-300 p-10 text-center text-slate-500">{search ? "No matching objectives on this page. Try another page or change the search." : "No objectives yet for these filters."}</p>}
+      {!visible.length && <p className="rounded-xl border border-dashed border-slate-300 p-10 text-center text-slate-500">No objectives yet for these filters.</p>}
       {visible.map(goal => {
         const plan = plans.find(item => item._id === goal.planId);
         const mutable = !!plan && ["draft", "active"].includes(plan.status);
