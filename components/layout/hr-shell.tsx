@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import TemplateApprovalNotificationBell, { TemplateApprovalNotificationsProvider } from "./template-approval-notifications";
@@ -68,12 +67,9 @@ export default function HrShell({ children }: { children: ReactNode }) {
           className={`fixed inset-y-0 left-0 z-40 flex w-72 flex-col border-r border-slate-200 bg-white text-slate-700 transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${menuOpen ? "translate-x-0" : "-translate-x-full"}`}
         >
           <div className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-slate-200 px-6">
-            <div className="flex items-center gap-3">
-              <Image src="/images/corpdev360-mark.png" alt="" width={36} height={36} className="size-9 shrink-0 object-contain" />
-              <div>
-                <p className="text-lg font-bold leading-tight text-blue-700">360 Performance</p>
-                <p className="text-xs text-slate-500">Human Resources</p>
-              </div>
+            <div>
+              <p className="text-lg font-bold leading-tight text-blue-700">Perform 360</p>
+              <p className="text-xs text-slate-500">Human Resources</p>
             </div>
             <button
               type="button"

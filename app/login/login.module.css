@@ -4,24 +4,15 @@
 .page a { text-decoration: none; }
 .page :is(a, button, summary):focus-visible { outline: 3px solid #8ab0ff; outline-offset: 4px; }
 .brandPanel { padding: 56px clamp(30px, 4.4vw, 70px); display: flex; flex-direction: column; justify-content: space-between; gap: 64px; color: #fff; background: radial-gradient(circle at 0% 75%, #75b7ff55, transparent 60%), radial-gradient(circle, #ffffff10 1px, transparent 1.5px) 0 0 / 29px 29px, linear-gradient(135deg, #427bea 0%, #3c78e6 50%, #526cd2 100%); }
-.brand { display: inline-flex; align-items: center; gap: 15px; color: #fff; align-self: flex-start; }
+.brand { color: #fff; align-self: flex-start; }
 .brand strong { display: block; font-size: 25px; font-weight: 700; letter-spacing: -.9px; }
-.brand b { display: inline-block; padding: 3px 7px; margin-left: 4px; background: #ffffff13; border-radius: 5px; font-size: 15px; letter-spacing: .2px; vertical-align: middle; }
-.brand small { display: block; font-size: 12px; letter-spacing: .6px; color: #d4e2ff; margin-top: 1px; }
+.brand b { display: inline-block; padding: 3px 7px; margin-left: 4px; background: #ffffff13; border-radius: 5px; font-size: 15px; vertical-align: middle; }
+.brand small { display: block; font-size: 12px; color: #d4e2ff; }
 .brandStory { margin-block: 30px; }
 .edition { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 9px; padding: 7px 13px; border: 1px solid #ffffff30; border-radius: 30px; background: #ffffff13; color: #e0ebff; font-size: 11px; font-weight: 600; letter-spacing: .6px; }
 .edition i { width: 8px; height: 8px; background: #30d6ba; border-radius: 50%; }
 .brandStory h1 { font-size: clamp(32px, 3vw, 46px); line-height: 1.09; letter-spacing: -1.5px; font-weight: 750; margin: 30px 0; }
 .brandStory > p { color: #d5e3ff; font-size: clamp(16px, 1.35vw, 21px); line-height: 1.65; margin: 0; }
-.processCard { margin-top: 38px; padding: 22px; border: 1px solid #ffffff30; border-radius: 18px; background: #ffffff12; box-shadow: 0 12px 40px #102b8910; }
-.processHeading { display: flex; align-items: center; gap: 12px; }
-.check { display: grid; place-items: center; flex-shrink: 0; width: 38px; height: 38px; border-radius: 11px; background: #2bd5ba30; color: #5eefd3; font-size: 24px; }
-.processHeading small { display: block; font-size: 11px; color: #dce7ff; margin-bottom: 4px; }
-.processHeading strong { font-size: 14px; font-weight: 600; }
-.configTag { margin-left: auto; font-size: 10px; color: #9ef2df; padding: 5px 8px; border: 1px solid #80e3d044; border-radius: 18px; background: #2dd4bf18; }
-.processSteps { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 20px; padding-top: 18px; border-top: 1px solid #ffffff26; font-size: 11px; color: #e5ecff; }
-.processSteps span:nth-child(even) { color: #63e5d0; }
-.processCard > p { font-size: 10px; line-height: 1.7; color: #c6d8ff; margin-bottom: 0; }
 .brandFoot { border-top: 1px solid #ffffff26; padding-top: 20px; display: flex; flex-wrap: wrap; gap: 8px 12px; font-size: 11px; line-height: 1.8; color: #b7ccff; }
 .brandFoot > span:first-child { color: #4fe6d1; }
 .formPanel { display: flex; flex-direction: column; min-width: 0; padding: 48px clamp(32px, 5.8vw, 94px) 28px; }
@@ -62,10 +53,7 @@
 .firstTime strong { color: #215aea; font-weight: 500; }
 .formFoot { text-align: center; color: #8ba0bd; font-size: 11px; line-height: 1.8; }
 @media (min-width: 1600px) { .brandPanel { padding-block: 70px; } .formPanel { padding-top: 60px; padding-bottom: 44px; } .brandStory h1 { font-size: 46px; } .formContent { padding-block: 110px; } }
-@media (max-width: 1100px) { .brandPanel { padding: 36px 28px; } .formPanel { padding: 36px 32px 24px; } .brandStory h1 { font-size: 35px; } .brand small { font-size: 10px; } .configTag { display: none; } .topBar { flex-wrap: wrap; gap: 14px; } }
-@media (max-width: 800px) { .page { grid-template-columns: 1fr; } .brandPanel { display: none; } .formPanel { min-height: 100dvh; padding: 28px 24px 22px; } .formContent { padding-block: 56px; } .mobileBrand { display: block; margin: 0 0 30px; font-size: 22px; font-weight: 700; letter-spacing: -.7px; } .mobileBrand span { color: #245ff0; } .topBar { max-width: 560px; } }
+@media (max-width: 1100px) { .brandPanel { padding: 36px 28px; } .formPanel { padding: 36px 32px 24px; } .brandStory h1 { font-size: 35px; } .topBar { flex-wrap: wrap; gap: 14px; } }
+@media (max-width: 800px) { .page { grid-template-columns: 1fr; } .brandPanel { display: none; } .formPanel { min-height: 100dvh; padding: 28px 24px 22px; } .formContent { padding-block: 56px; } .mobileBrand { display: block; margin: 0 0 30px; font-size: 22px; font-weight: 700; } .mobileBrand span { color: #245ff0; } .topBar { max-width: 560px; } }
 @media (max-width: 400px) { .formPanel { padding-inline: 20px; } .accessBadge { font-size: 8px; padding: 6px 8px; } .back { font-size: 12px; } .formContent { padding-block: 40px; } .formContent h2 { font-size: 29px; } .intro { font-size: 14px; } }
 @media (prefers-reduced-motion: no-preference) { .submit, .form input, .back { transition: background .15s ease, box-shadow .15s ease, border-color .15s ease; } }
-
-.loginBrandMark { display: block; width: 48px; height: 48px; object-fit: contain; flex-shrink: 0; background: transparent; }
-.mobileBrandMark { display: inline-block; width: 28px; height: 28px; object-fit: contain; vertical-align: middle; margin-right: 9px; background: transparent; }

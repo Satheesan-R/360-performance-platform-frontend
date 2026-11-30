@@ -1,9 +1,8 @@
-﻿"use client";
+"use client";
 
 import { FormEvent, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
 import styles from "./login.module.css";
 import { authService } from "@/services/auth.service";
 import { getApiErrorMessage } from "@/lib/api";
@@ -49,19 +48,14 @@ export default function LoginPage({ securityNotice = "" }: { securityNotice?: st
   return (
     <main className={styles.page}>
       <section className={styles.brandPanel} aria-labelledby="brand-heading">
-        <Link href="/" className={styles.brand} aria-label="Performance 360 home">
-          <Image src="/images/corpdev360-mark.png" alt="" width={48} height={48} className={styles.loginBrandMark} />
-          <span><strong>Perform <b>360°</b></strong><small>Performance &amp; Talent Governance</small></span>
+        <Link href="/" className={styles.brand} aria-label="Perform 360 home">
+          <strong>Perform <b>360</b></strong>
+          <small>Performance &amp; Talent Governance</small>
         </Link>
         <div className={styles.brandStory}>
           <span className={styles.edition}><i aria-hidden="true" />GROW TOGETHER · CORPDEV 360</span>
           <h1 id="brand-heading">Build stronger teams through meaningful, measurable performance.</h1>
           <p>Bring clarity to performance expectations with configurable competencies, rating scales and review templates.</p>
-          <div className={styles.processCard}>
-            <div className={styles.processHeading}><span className={styles.check} aria-hidden="true">✓</span><div><small>Your performance process</small><strong>Your rules. No code changes.</strong></div><span className={styles.configTag}>Configurable</span></div>
-            <div className={styles.processSteps}><span>Define criteria</span><span aria-hidden="true">→</span><span>Set weights</span><span aria-hidden="true">→</span><span>Preview scoring</span></div>
-            <p>Framework and scoring configuration supported by the backend.</p>
-          </div>
         </div>
         <div className={styles.brandFoot}><span aria-hidden="true">◇</span> Role-based access <span aria-hidden="true">·</span> Configurable frameworks <span aria-hidden="true">·</span> Review templates</div>
       </section>
@@ -73,7 +67,7 @@ export default function LoginPage({ securityNotice = "" }: { securityNotice?: st
           </Link>
         </div>
         <div className={styles.formContent}>
-          <p className={styles.mobileBrand}><Image src="/images/corpdev360-mark.png" alt="" width={28} height={28} className={styles.mobileBrandMark} />CorpDev <span>360°</span></p>
+          <p className={styles.mobileBrand}>Perform <span>360</span></p>
           <h2 id="login-heading">Sign in to your account</h2>
           <p className={styles.intro}>Your team, your goals, your next step forward. Use your company credentials to continue.</p>
           <div className={styles.formDivider}><span />SIGN IN WITH EMAIL<span /></div>
