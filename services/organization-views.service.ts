@@ -114,6 +114,11 @@ export async function getTeam(idValue: string, signal?: AbortSignal) {
   ).data.team;
 }
 
+export async function getManagedTeams(signal?: AbortSignal) {
+  const { data } = await api.get<{ teams: ManagedTeam[] }>("/teams/managed", config(signal));
+  return data.teams;
+}
+
 export async function getTeamSummary(departmentId?: string, signal?: AbortSignal) {
   const [all, active, inactive] = await Promise.all([
     getTeams({ limit: 1 }, departmentId, signal),
