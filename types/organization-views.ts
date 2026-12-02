@@ -56,6 +56,10 @@ export interface TeamList {
   teams: TeamRecord[];
   pagination: Pagination;
 }
+export interface ManagedTeam {
+  team: Pick<TeamRecord, "_id" | "name" | "description" | "departmentId" | "teamLeadEmployeeId">;
+  employees: DirectoryPerson[];
+}
 export interface DirectoryList {
   employees: DirectoryPerson[];
   pagination: Pagination;

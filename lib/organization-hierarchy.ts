@@ -87,13 +87,14 @@ export function reportingManagerChoices(
 
 export function visibleHierarchyRows(
   employees: HierarchyEmployee[],
-  filters: { search: string; department: string; team: string },
+  filters: { search: string; department: string; team: string; matchingIds?: ReadonlySet<string> },
 ) {
   const query = filters.search.trim().toLowerCase();
   const matches = new Set(
     employees
       .filter(
         (employee) =>
+          (!filters.matchingIds || filters.matchingIds.has(employee._id)) &&
           (!filters.department ||
             departmentKey(employee) === filters.department) &&
           (!filters.team || teamKey(employee) === filters.team) &&

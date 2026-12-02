@@ -8,6 +8,7 @@ import type {
   DepartmentTree,
   DirectoryList,
   DirectoryPerson,
+  ManagedTeam,
   StructureValues,
   TeamList,
   TeamRecord,
@@ -100,6 +101,11 @@ export async function getTeam(idValue: string, signal?: AbortSignal) {
   return (
     await api.get<{ team: TeamRecord }>(`/teams/${id(idValue)}`, config(signal))
   ).data.team;
+}
+
+export async function getManagedTeams(signal?: AbortSignal) {
+  const { data } = await api.get<{ teams: ManagedTeam[] }>("/teams/managed", config(signal));
+  return data.teams;
 }
 
 export async function getTeamSummary(departmentId?: string, signal?: AbortSignal) {
