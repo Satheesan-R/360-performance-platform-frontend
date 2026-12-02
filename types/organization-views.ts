@@ -8,6 +8,8 @@ export interface DirectoryPerson {
   employeeNumber?: string;
   workEmail?: string;
   jobTitle?: string;
+  employmentTypeName?: string;
+  employmentTypeId?: NamedReference;
   onboardingStatus?: string;
   departmentId?: NamedReference;
   teamId?: NamedReference;
