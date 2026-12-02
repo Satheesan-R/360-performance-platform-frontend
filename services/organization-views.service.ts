@@ -8,7 +8,6 @@ import type {
   DepartmentTree,
   DirectoryList,
   DirectoryPerson,
-  ManagedTeam,
   NamedReference,
   PersonReference,
   StructureValues,
