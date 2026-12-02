@@ -8,6 +8,8 @@ import type {
   DepartmentTree,
   DirectoryList,
   DirectoryPerson,
+  NamedReference,
+  PersonReference,
   StructureValues,
   TeamList,
   TeamRecord,
@@ -25,6 +27,16 @@ function config(signal?: AbortSignal) {
   return { headers: { Authorization: `Bearer ${token}` }, signal };
 }
 const id = encodeURIComponent;
+
+export async function getEmployeeTeam(signal?: AbortSignal) {
+  const { data } = await api.get<{
+    self: { _id: string; managerId: PersonReference } | null;
+    team: { _id: string; name: string; departmentId: NamedReference } | null;
+    members: DirectoryPerson[];
+  }>("/teams/mine", config(signal));
+  return data;
+}
+
 function params(filters: ViewFilters) {
   return {
     ...filters,
