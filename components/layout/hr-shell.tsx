@@ -17,6 +17,8 @@ const navigation = [
     icon: "▤",
   },
   { label: "Review Cycles", href: "/hr/review-cycles", icon: "⟳" },
+ { label: "Goals & OKRs", href: "/hr/goals", icon: "◎" },
+  
   { label: "My Reviews", href: "/hr/assigned-reviews", icon: "MR" },
   { label: "Normalisation", href: "/hr/normalisation", icon: "⇄" },
   {
@@ -74,7 +76,7 @@ export default function HrShell({ children }: { children: ReactNode }) {
             </button>
           </div>
 
-          <nav className="flex-1 space-y-1 overflow-hidden px-4 py-6">
+          <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto px-4 py-6">
             {navigation.map((item) => {
               const active =
                 pathname === item.href || pathname.startsWith(item.href + "/");
