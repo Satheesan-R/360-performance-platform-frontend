@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import ProfileMenu from "./profile-menu";
+import HrProfileMenu from "./hr-profile-menu";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import ProtectedRoute from "@/components/auth/protected-route";
@@ -9,7 +10,12 @@ import type { UserRole } from "@/types/auth";
 import EmployeeReviewNotifications from "./employee-review-notifications";
 import TemplateApprovalNotificationBell, { TemplateApprovalNotificationsProvider } from "./template-approval-notifications";
 
-type WorkspaceNavigationItem = { label: string; href: string; short: string };
+export type WorkspaceNavigationItem = {
+  label: string;
+  href: string;
+  short: string;
+  comingSoon?: boolean;
+};
 
 export default function WorkspaceShell({
   children,
@@ -22,15 +28,22 @@ export default function WorkspaceShell({
   children: ReactNode;
   role: UserRole;
   title: string;
-  description: string;
+  description?: string;
   initials: string;
-  navigation: WorkspaceNavigationItem[];
+  navigation: readonly WorkspaceNavigationItem[];
 }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const isHr = role === "hr";
+  const approvalRole = role === "hr" || role === "admin" ? role : undefined;
+  const contentClass = isHr
+    ? "px-4 py-5 sm:px-5 sm:py-8 lg:px-12"
+    : role === "employee"
+      ? "px-4 py-5 sm:px-5 sm:py-8 lg:px-6"
+      : "p-5 sm:p-8";
 
   const workspace = (
-      <div className="min-h-screen bg-slate-50 text-slate-900 lg:flex">
+      <div className={`min-h-screen bg-slate-50 text-slate-900 lg:flex ${isHr ? "hr-workspace" : ""}`}>
         {menuOpen && (
           <button
             type="button"
@@ -41,11 +54,11 @@ export default function WorkspaceShell({
         )}
 
         <aside
-          className={`fixed inset-y-0 left-0 z-40 flex w-72 flex-col border-r border-slate-200 bg-white text-slate-700 transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${menuOpen ? "visible translate-x-0" : "invisible -translate-x-full lg:visible"}`}
+          className={`fixed inset-y-0 left-0 z-40 flex w-72 shrink-0 flex-col border-r border-slate-200 bg-white text-slate-700 transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${menuOpen ? "visible translate-x-0" : "invisible -translate-x-full lg:visible"}`}
         >
-          <div className="flex h-20 items-center justify-between border-b border-slate-200 px-6">
+          <div className={`flex shrink-0 items-center justify-between border-b border-slate-200 px-6 ${isHr ? "h-16" : "h-20"}`}>
             <div>
-              <p className="text-lg font-bold text-blue-700">360 Performance</p>
+              <p className="text-lg font-bold text-blue-700">{isHr ? "Perform 360" : "360 Performance"}</p>
               <p className="text-xs text-slate-500">{title}</p>
             </div>
             <button
@@ -58,7 +71,7 @@ export default function WorkspaceShell({
             </button>
           </div>
 
-          <nav aria-label={title} id="workspace-navigation" className="flex-1 space-y-1 overflow-y-auto px-4 py-6">
+          <nav aria-label={title} id="workspace-navigation" className="min-h-0 flex-1 space-y-1 overflow-y-auto px-4 py-6">
             {navigation.map((item) => {
               const active =
                 pathname === item.href || pathname.startsWith(item.href + "/");
@@ -67,15 +80,17 @@ export default function WorkspaceShell({
                   key={item.href}
                   href={item.href}
                   onClick={() => setMenuOpen(false)}
-                  aria-current={active ? "page" : undefined}
+                  aria-current={pathname === item.href ? "page" : active ? "location" : undefined}
                   className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition ${active ? "bg-blue-50 text-blue-700" : "text-slate-600 hover:bg-blue-50 hover:text-blue-700"}`}
                 >
                   <span
-                    className={`flex h-8 w-8 items-center justify-center rounded-lg text-[10px] font-bold ${active ? "bg-blue-100" : "bg-slate-100"}`}
+                    aria-hidden="true"
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[10px] font-bold ${active ? "bg-blue-100" : "bg-slate-100"}`}
                   >
                     {item.short}
                   </span>
-                  {item.label}
+                  <span className="min-w-0 flex-1">{item.label}</span>
+                  {item.comingSoon && <span className="shrink-0 rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-600">Coming soon</span>}
                 </Link>
               );
             })}
@@ -83,7 +98,7 @@ export default function WorkspaceShell({
         </aside>
 
         <div className="min-w-0 flex-1">
-          <header className="sticky top-0 z-20 flex h-20 items-center justify-between border-b border-slate-200 bg-white/95 px-5 backdrop-blur sm:px-8">
+          <header className={`sticky top-0 z-20 flex items-center justify-between border-b border-slate-200 bg-white/95 px-5 backdrop-blur sm:px-8 ${isHr ? "h-16 lg:justify-end" : "h-20"}`}>
             <div className="flex items-center gap-4">
               <button
                 type="button"
@@ -93,28 +108,33 @@ export default function WorkspaceShell({
               >
                 ☰
               </button>
-              <div>
+              {!isHr && <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-blue-600">
                   {title}
                 </p>
                 <p className="text-sm text-slate-500">
                   {description}
                 </p>
-              </div>
+              </div>}
             </div>
             <div className="flex items-center gap-2">
               {role === "employee" && <EmployeeReviewNotifications />}
-              {role === "admin" && <TemplateApprovalNotificationBell role="admin" />}
-              <ProfileMenu initials={initials} />
+              {approvalRole && <TemplateApprovalNotificationBell role={approvalRole} />}
+              {isHr ? (
+                <>
+                  <span aria-hidden="true" className="h-6 w-px shrink-0 bg-slate-200" />
+                  <HrProfileMenu />
+                </>
+              ) : <ProfileMenu initials={initials} />}
             </div>
           </header>
-          <div className={role === "employee" ? "px-4 py-5 sm:px-5 sm:py-8 lg:px-6" : "p-5 sm:p-8"}>{children}</div>
+          <div className={contentClass}>{children}</div>
         </div>
       </div>
   );
   return (
     <ProtectedRoute role={role}>
-      {role === "admin" ? <TemplateApprovalNotificationsProvider role="admin">{workspace}</TemplateApprovalNotificationsProvider> : workspace}
+      {approvalRole ? <TemplateApprovalNotificationsProvider role={approvalRole}>{workspace}</TemplateApprovalNotificationsProvider> : workspace}
     </ProtectedRoute>
   );
 }
