@@ -71,7 +71,7 @@ export const leadershipWorkspaces = {
         ],
       },
       coaching: {
-        title: "Coaching Feedback",
+        title: "Feedback & Comments",
         short: "CF",
         description: "Prepare feedback that gives engineers a clear next step.",
         availability: "Coaching records will appear here when the feedback workflow is connected.",
