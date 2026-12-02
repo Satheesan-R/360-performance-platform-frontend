@@ -141,6 +141,11 @@ export async function getDepartmentTree(idValue: string, signal?: AbortSignal) {
   ).data;
 }
 
+export async function getManagedDepartments(signal?: AbortSignal) {
+  const { data } = await api.get<{ departments: DepartmentTree[] }>("/departments/managed", config(signal));
+  return data.departments;
+}
+
 export async function getDepartmentMembers(idValue: string, signal?: AbortSignal) {
   try {
     const tree = await getDepartmentTree(idValue, signal);

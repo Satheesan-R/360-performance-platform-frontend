@@ -1,122 +1,24 @@
-"use client";
+import type { ReactNode } from "react";
+import WorkspaceShell, { type WorkspaceNavigationItem } from "./workspace-shell";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import TemplateApprovalNotificationBell, { TemplateApprovalNotificationsProvider } from "./template-approval-notifications";
-import { useState, type ReactNode } from "react";
-import ProtectedRoute from "@/components/auth/protected-route";
-import HrProfileMenu from "./hr-profile-menu";
-
-const navigation = [
-  { label: "Dashboard", href: "/hr/dashboard", icon: "▦" },
-  { label: "Employee Onboarding", href: "/hr/onboarding", icon: "♙" },
-  { label: "Organization", href: "/hr/organization", icon: "▥" },
-  {
-    label: "Performance Framework",
-    href: "/hr/performance-framework",
-    icon: "▤",
-  },
-  { label: "Review Cycles", href: "/hr/review-cycles", icon: "⟳" },
- { label: "Goals & OKRs", href: "/hr/goals", icon: "◎" },
-  
-  { label: "My Reviews", href: "/hr/assigned-reviews", icon: "MR" },
-  { label: "Normalisation", href: "/hr/normalisation", icon: "⇄" },
-  {
-    label: "Promotion & Development",
-    href: "/hr/promotion-development",
-    icon: "↗",
-  },
-  { label: "Analytics", href: "/hr/analytics", icon: "▂▅▇" },
-  { label: "Audit", href: "/hr/audit", icon: "✓" },
+const navigation: WorkspaceNavigationItem[] = [
+  { label: "Dashboard", href: "/hr/dashboard", short: "DB" },
+  { label: "Employee Onboarding", href: "/hr/onboarding", short: "EO" },
+  { label: "Organization", href: "/hr/organization", short: "OR" },
+  { label: "Performance Framework", href: "/hr/performance-framework", short: "PF" },
+  { label: "Review Cycles", href: "/hr/review-cycles", short: "RC" },
+  { label: "Goals & OKRs", href: "/hr/goals", short: "GL" },
+  { label: "My Reviews", href: "/hr/assigned-reviews", short: "MR" },
+  { label: "Normalisation", href: "/hr/normalisation", short: "NO" },
+  { label: "Promotion & Development", href: "/hr/promotion-development", short: "PD" },
+  { label: "Analytics", href: "/hr/analytics", short: "AN" },
+  { label: "Audit", href: "/hr/audit", short: "AU" },
 ];
 
-function SidebarIcon({ icon, active }: { icon: string; active: boolean }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`grid size-8 shrink-0 place-items-center rounded-lg leading-none ${icon.length > 1 ? "text-xs" : "text-lg"} ${active ? "bg-blue-100 text-blue-700" : "bg-slate-100 text-slate-600"}`}
-    >
-      {icon}
-    </span>
-  );
-}
-
 export default function HrShell({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
-  const [menuOpen, setMenuOpen] = useState(false);
-
   return (
-    <ProtectedRoute role="hr">
-      <TemplateApprovalNotificationsProvider role="hr">
-      <div className="hr-workspace min-h-screen bg-slate-50 text-slate-900 lg:flex">
-        {menuOpen && (
-          <button
-            type="button"
-            aria-label="Close navigation"
-            className="fixed inset-0 z-30 bg-slate-950/40 lg:hidden"
-            onClick={() => setMenuOpen(false)}
-          />
-        )}
-
-        <aside
-          className={`fixed inset-y-0 left-0 z-40 flex w-72 flex-col border-r border-slate-200 bg-white text-slate-700 transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${menuOpen ? "translate-x-0" : "-translate-x-full"}`}
-        >
-          <div className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-slate-200 px-6">
-            <div>
-              <p className="text-lg font-bold leading-tight text-blue-700">Perform 360</p>
-              <p className="text-xs text-slate-500">Human Resources</p>
-            </div>
-            <button
-              type="button"
-              className="text-2xl text-slate-500 lg:hidden"
-              onClick={() => setMenuOpen(false)}
-              aria-label="Close menu"
-            >
-              ×
-            </button>
-          </div>
-
-          <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto px-4 py-6">
-            {navigation.map((item) => {
-              const active =
-                pathname === item.href || pathname.startsWith(item.href + "/");
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMenuOpen(false)}
-                  aria-current={pathname === item.href ? "page" : undefined}
-                  className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition ${active ? "bg-blue-50 text-blue-700" : "text-slate-600 hover:bg-blue-50 hover:text-blue-700"}`}
-                >
-                  <SidebarIcon icon={item.icon} active={active} />
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
-        </aside>
-
-        <div className="min-w-0 flex-1">
-          <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-5 backdrop-blur sm:px-8 lg:justify-end">
-            <button
-              type="button"
-              onClick={() => setMenuOpen(true)}
-              className="rounded-lg border border-slate-200 px-3 py-2 text-lg lg:hidden"
-              aria-label="Open menu"
-            >
-              ☰
-            </button>
-            <div className="flex min-w-0 items-center gap-2">
-              <TemplateApprovalNotificationBell role="hr" />
-              <span aria-hidden="true" className="h-6 w-px shrink-0 bg-slate-200" />
-              <HrProfileMenu />
-            </div>
-          </header>
-
-          <div className="px-4 py-5 sm:px-5 sm:py-8 lg:px-12">{children}</div>
-        </div>
-      </div>
-      </TemplateApprovalNotificationsProvider>
-    </ProtectedRoute>
+    <WorkspaceShell role="hr" title="Human Resources" initials="HR" navigation={navigation}>
+      {children}
+    </WorkspaceShell>
   );
 }

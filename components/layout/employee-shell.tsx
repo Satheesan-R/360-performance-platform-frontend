@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import WorkspaceShell from "./workspace-shell";
+import WorkspaceShell, { type WorkspaceNavigationItem } from "./workspace-shell";
 
-const navigation = [
+const navigation: WorkspaceNavigationItem[] = [
   { label: "Dashboard", href: "/employee/dashboard", short: "DB" },
   { label: "My Profile", href: "/employee/profile", short: "MP" },
   { label: "Goals", href: "/employee/goals", short: "GL" },
