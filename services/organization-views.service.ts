@@ -33,6 +33,8 @@ export async function getEmployeeTeam(signal?: AbortSignal) {
     self: { _id: string; managerId: PersonReference } | null;
     team: { _id: string; name: string; departmentId: NamedReference } | null;
     members: DirectoryPerson[];
+    techLead?: DirectoryPerson | null;
+    departmentManager?: DirectoryPerson | null;
   }>("/teams/mine", config(signal));
   return data;
 }
