@@ -43,15 +43,18 @@ function MemberDirectory({ department, splitByRole }: { department: DepartmentTr
     }))
     .filter(({ role }) => role === "tech_lead" || role === "employee");
   const query = search.trim().toLowerCase();
-  const filterOptions = [
-    ...department.teams.map(({ _id, name }) => ({ value: _id, label: name })),
-    { value: "unassigned", label: "Unassigned" },
-  ];
+  const positions = [...new Set(members.flatMap(({ employee }) => {
+    const position = employee.jobTitle?.trim();
+    return position ? [position] : [];
+  }))].sort((first, second) => first.localeCompare(second));
+  const filterOptions = splitByRole
+    ? [...department.teams.map(({ _id, name }) => ({ value: _id, label: name })), { value: "unassigned", label: "Unassigned" }]
+    : positions.map((position) => ({ value: position, label: position }));
   const visible = (splitByRole
     ? teamMembers.filter(({ role }) => memberView === "all" || role === memberView)
     : members
   ).filter(({ employee, teamId }) =>
-    (!filter || filter === teamId) &&
+    (!filter || filter === (splitByRole ? teamId : employee.jobTitle?.trim())) &&
     [directoryName(employee), employee.jobTitle, employee.workEmail, employee.employeeNumber]
       .some((value) => value?.toLowerCase().includes(query)),
   );
@@ -65,8 +68,8 @@ function MemberDirectory({ department, splitByRole }: { department: DepartmentTr
         </svg>
         <input type="search" aria-label={searchLabel} placeholder={searchLabel} className={`${inputClass} pl-9`} value={search} onChange={(event) => setSearch(event.target.value)} />
       </div>
-      <select aria-label="Filter by team" className={`${inputClass} ${splitByRole ? "sm:max-w-64" : "sm:max-w-[32%]"}`} value={filter} onChange={(event) => setFilter(event.target.value)}>
-        <option value="">All teams</option>
+      <select aria-label={splitByRole ? "Filter by team" : "Filter by position"} className={`${inputClass} ${splitByRole ? "sm:max-w-64" : "sm:max-w-[32%]"}`} value={filter} onChange={(event) => setFilter(event.target.value)}>
+        <option value="">{splitByRole ? "All teams" : "All positions"}</option>
         {filterOptions.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
       </select>
     </div>
