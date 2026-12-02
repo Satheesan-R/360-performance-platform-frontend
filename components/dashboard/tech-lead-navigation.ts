@@ -1,6 +1,7 @@
 import type { WorkspaceNavigationItem } from "@/components/layout/workspace-shell";
 
 const sections = [
+  { slug: "dashboard", label: "Dashboard", short: "DB" },
   { slug: "team", label: "My Team", short: "MT", message: "Team information is unavailable in this workspace." },
   { slug: "assessments", label: "Performance Reviews", short: "PR" },
   { slug: "evaluations", label: "Employee Evaluations", short: "EE", message: "Open Performance Reviews to view and complete your assigned evaluations." },
