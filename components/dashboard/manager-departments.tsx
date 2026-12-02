@@ -11,6 +11,7 @@ import type { DepartmentTree, DirectoryPerson } from "@/types/organization-views
 
 const panel = "rounded-2xl border border-slate-200 bg-white p-5 shadow-sm";
 const memberColumns = ["Employee", "Employee number", "Work email", "Position", "Employment type", "Reports to"];
+const departmentColumns = ["Employee", "Position", "Team", "Reports to", "Employment type"];
 type MemberRow = { employee: DirectoryPerson; teamId: string };
 const memberViews = [
   { id: "all", label: "All members" },
@@ -114,36 +115,57 @@ function MemberDirectory({ department, splitByRole }: { department: DepartmentTr
   }
 
   return (
-    <section className={panel} aria-label="Department employees">
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Search employees">
-          <input type="search" className={inputClass} value={search} onChange={(event) => setSearch(event.target.value)} />
-        </Field>
-        <Field label="Team">
-          <select className={inputClass} value={filter} onChange={(event) => setFilter(event.target.value)}>
-            <option value="">All teams</option>
-            {department.teams.map((team) => <option key={team._id} value={team._id}>{team.name}</option>)}
-            <option value="unassigned">Unassigned</option>
-          </select>
-        </Field>
+    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" aria-labelledby="department-employees">
+      <div className="space-y-4 p-5 sm:px-6">
+        <h2 id="department-employees" className="text-xl font-bold tracking-tight text-slate-950">Department employees</h2>
+        {filters}
       </div>
-      <div className="mt-4 grid gap-3 xl:grid-cols-2">
-        {visible.map(({ employee, teamId }) => (
-          <details key={employee._id} className="rounded-xl border border-slate-200 p-4 text-sm">
-            <summary className="cursor-pointer font-semibold">{directoryName(employee)}</summary>
-            <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-              <dt>Position</dt><dd>{employee.jobTitle || "Unavailable"}</dd>
-              <dt>Employment type</dt><dd>{employmentType(employee)}</dd>
-              <dt>Team</dt><dd>{department.teams.find((team) => team._id === teamId)?.name ?? "Unassigned"}</dd>
-              <dt>Reports to</dt><dd>{personLabel(employee.managerId)}</dd>
-              <dt>Employee number</dt><dd>{employee.employeeNumber || "Unavailable"}</dd>
-              <dt>Work email</dt><dd className="break-all">{employee.workEmail || "Unavailable"}</dd>
-            </dl>
-          </details>
-        ))}
-      </div>
-      {!visible.length && <p className="text-sm text-slate-600">No employees match these filters.</p>}
+      <DepartmentEmployeeTable rows={visible} teams={department.teams} />
     </section>
+  );
+}
+
+function DepartmentEmployeeTable({ rows, teams }: { rows: MemberRow[]; teams: DepartmentTree["teams"] }) {
+  const teamNames = new Map(teams.map(({ _id, name }) => [_id, name]));
+  return (
+    <div className="overflow-x-auto border-t border-slate-200" tabIndex={0} role="region" aria-labelledby="department-employees">
+      <table className={viewTableClass}>
+        <thead className={`${viewHeadClass} border-b border-slate-200 bg-slate-50/60`}>
+          <tr>
+            {departmentColumns.map((column) => (
+              <th key={column} scope="col" className="whitespace-nowrap px-6 py-3">{column}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-200">
+          {rows.map(({ employee, teamId }) => {
+            const name = directoryName(employee);
+            const initials = name.split(/\s+/).slice(0, 2).map((word) => word.charAt(0)).join("").toUpperCase();
+            const type = employmentType(employee);
+            return (
+              <tr key={employee._id}>
+                <th scope="row" className="px-6 py-3 font-semibold text-slate-950">
+                  <div className="flex items-center gap-3">
+                    <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-blue-100 font-bold text-blue-700">{initials}</span>
+                    <span>
+                      {name}
+                      {employee.workEmail && <span className="block break-all font-normal text-slate-600">{employee.workEmail}</span>}
+                    </span>
+                  </div>
+                </th>
+                <td className={viewCellClass}>{employee.jobTitle || "Unavailable"}</td>
+                <td className={viewCellClass}>{teamNames.get(teamId) ?? "Unassigned"}</td>
+                <td className={viewCellClass}>{personLabel(employee.managerId)}</td>
+                <td className={viewCellClass}>
+                  <span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${type.toLowerCase() === "probationary" ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-700"}`}>{type}</span>
+                </td>
+              </tr>
+            );
+          })}
+          {!rows.length && <tr><td colSpan={departmentColumns.length} className={viewCellClass}>No employees match these filters.</td></tr>}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -210,30 +232,15 @@ export default function ManagerDepartments({ view }: { view: "count" | "departme
         </Field>
       )}
       {view === "department" && (
-        <>
-          <section className={panel}>
-            <h2 className="text-lg font-bold">{selected.department.name}</h2>
-            {selected.department.description && <p className="mt-2 text-sm">{selected.department.description}</p>}
-            <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-3">
-              <div><dt className="text-slate-600">Department head</dt><dd>{personLabel(selected.department.headEmployeeId)}</dd></div>
-              <div><dt className="text-slate-600">Employees</dt><dd>{selected.summary.employeeCount}</dd></div>
-              <div><dt className="text-slate-600">Teams</dt><dd>{selected.summary.teamCount}</dd></div>
-            </dl>
-          </section>
-          <section className={panel}>
-            <h2 className="text-lg font-bold">Teams and team leads</h2>
-            {selected.teams.length ? (
-              <ul className="mt-2 divide-y divide-slate-100 text-sm">
-                {selected.teams.map((team) => (
-                  <li key={team._id} className="py-3">
-                    <p className="font-semibold">{team.name} · {team.employeeCount} members</p>
-                    <p className="text-slate-600">Team lead {personLabel(team.teamLeadEmployeeId)}</p>
-                  </li>
-                ))}
-              </ul>
-            ) : <p className="mt-2 text-sm text-slate-600">No teams are assigned to this department.</p>}
-          </section>
-        </>
+        <section className={`${panel} sm:px-6`}>
+          <h2 className="text-xl font-bold tracking-tight text-slate-950">{selected.department.name}</h2>
+          {selected.department.description && <p className="mt-1 text-slate-600">{selected.department.description}</p>}
+          <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-slate-200">
+            <div className="sm:pr-5"><dt className="text-slate-600">Department head</dt><dd className="mt-1 text-base font-bold text-slate-950">{personLabel(selected.department.headEmployeeId)}</dd></div>
+            <div className="sm:px-5"><dt className="text-slate-600">Employees</dt><dd className="mt-1 text-base font-bold tabular-nums text-slate-950">{selected.summary.employeeCount.toLocaleString()}</dd></div>
+            <div className="sm:pl-5"><dt className="text-slate-600">Teams</dt><dd className="mt-1 text-base font-bold tabular-nums text-slate-950">{selected.summary.teamCount.toLocaleString()}</dd></div>
+          </dl>
+        </section>
       )}
       <MemberDirectory key={selected.department._id} department={selected} splitByRole={view === "members"} />
     </div>
