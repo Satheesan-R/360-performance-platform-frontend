@@ -13,6 +13,7 @@ const navigation: WorkspaceNavigationItem[] = [
   { label: "Promotion & Development", href: "/hr/promotion-development", short: "PD" },
   { label: "Analytics", href: "/hr/analytics", short: "AN" },
   { label: "Audit", href: "/hr/audit", short: "AU" },
+  { label: "Settings", href: "/settings", short: "ST" },
 ];
 
 export default function HrShell({ children }: { children: ReactNode }) {
