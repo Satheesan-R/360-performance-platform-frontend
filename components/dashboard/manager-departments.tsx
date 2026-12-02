@@ -73,8 +73,25 @@ function MemberDirectory({ department, splitByRole }: { department: DepartmentTr
 
   if (splitByRole) {
     const title = memberViews.find(({ id }) => id === memberView)?.label ?? "All members";
+    const techLeadCount = teamMembers.filter(({ role }) => role === "tech_lead").length;
+    const summary = [
+      { label: "Total members", value: teamMembers.length, tone: "bg-blue-50 text-blue-700" },
+      { label: "Tech leads", value: techLeadCount, tone: "bg-violet-50 text-violet-700" },
+      { label: "Employees", value: teamMembers.length - techLeadCount, tone: "bg-emerald-50 text-emerald-700" },
+      { label: "Teams", value: department.summary.teamCount, tone: "bg-amber-50 text-amber-700" },
+    ];
     return (
       <>
+        <section aria-label="Department team summary">
+          <dl className="mb-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {summary.map(({ label, value, tone }) => (
+              <div key={label} className={panel}>
+                <dt className={`mb-4 inline-flex rounded-lg px-2.5 py-1 text-xs font-bold ${tone}`}>{label}</dt>
+                <dd className="text-3xl font-bold tabular-nums text-slate-900">{value.toLocaleString()}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
         <section className={panel} aria-label="Team member directory">
           <div className="flex flex-wrap gap-x-4 border-b border-slate-200" role="group" aria-label="Member type">
             {memberViews.map(({ id, label }) => (
