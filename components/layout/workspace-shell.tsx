@@ -14,7 +14,6 @@ export type WorkspaceNavigationItem = {
   label: string;
   href: string;
   short: string;
-  comingSoon?: boolean;
 };
 
 export default function WorkspaceShell({
@@ -92,7 +91,6 @@ export default function WorkspaceShell({
                     {item.short}
                   </span>
                   <span className="min-w-0 flex-1">{item.label}</span>
-                  {item.comingSoon && <span className="shrink-0 rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-600">Coming soon</span>}
                 </Link>
               );
             })}

@@ -9,10 +9,10 @@ const navigation: WorkspaceNavigationItem[] = [
   { label: "Review Cycles", href: "/hr/review-cycles", short: "RC" },
   { label: "Goals & OKRs", href: "/hr/goals", short: "GL" },
   { label: "My Reviews", href: "/hr/assigned-reviews", short: "MR" },
-  { label: "Normalisation", href: "/hr/normalisation", short: "NO", comingSoon: true },
-  { label: "Promotion & Development", href: "/hr/promotion-development", short: "PD", comingSoon: true },
-  { label: "Analytics", href: "/hr/analytics", short: "AN", comingSoon: true },
-  { label: "Audit", href: "/hr/audit", short: "AU", comingSoon: true },
+  { label: "Normalisation", href: "/hr/normalisation", short: "NO" },
+  { label: "Promotion & Development", href: "/hr/promotion-development", short: "PD" },
+  { label: "Analytics", href: "/hr/analytics", short: "AN" },
+  { label: "Audit", href: "/hr/audit", short: "AU" },
 ];
 
 export default function HrShell({ children }: { children: ReactNode }) {

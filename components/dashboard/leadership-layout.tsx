@@ -11,7 +11,6 @@ export default function LeadershipLayout({ children, role }: { children: ReactNo
       label: area.title,
       href: `${workspace.base}/${slug}`,
       short: area.short,
-      comingSoon: "comingSoon" in area && area.comingSoon,
     })),
   ];
 

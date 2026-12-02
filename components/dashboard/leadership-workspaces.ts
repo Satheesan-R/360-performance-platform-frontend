@@ -60,7 +60,6 @@ export const leadershipWorkspaces = {
         ],
       },
       evidence: {
-        comingSoon: true,
         title: "Evidence and Ratings",
         short: "ER",
         description: "Connect technical ratings to concrete work and outcomes.",
@@ -72,7 +71,6 @@ export const leadershipWorkspaces = {
         ],
       },
       coaching: {
-        comingSoon: true,
         title: "Coaching Feedback",
         short: "CF",
         description: "Prepare feedback that gives engineers a clear next step.",
