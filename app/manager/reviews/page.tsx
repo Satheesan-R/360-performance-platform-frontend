@@ -1,5 +1,5 @@
 import AssignedReviews from "@/components/review-cycles/assigned-reviews";
 
 export default function Page() {
-  return <AssignedReviews />;
+  return <AssignedReviews title="Performance Reviews" />;
 }

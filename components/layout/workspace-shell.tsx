@@ -24,6 +24,7 @@ export default function WorkspaceShell({
   description,
   initials,
   navigation,
+  brand,
 }: {
   children: ReactNode;
   role: UserRole;
@@ -31,6 +32,7 @@ export default function WorkspaceShell({
   description?: string;
   initials: string;
   navigation: readonly WorkspaceNavigationItem[];
+  brand?: string;
 }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -58,7 +60,7 @@ export default function WorkspaceShell({
         >
           <div className={`flex shrink-0 items-center justify-between border-b border-slate-200 px-6 ${isHr ? "h-16" : "h-20"}`}>
             <div>
-              <p className="text-lg font-bold text-blue-700">{isHr ? "Perform 360" : "360 Performance"}</p>
+              <p className="text-lg font-bold text-blue-700">{brand ?? (isHr ? "Perform 360" : "360 Performance")}</p>
               <p className="text-xs text-slate-500">{title}</p>
             </div>
             <button
