@@ -24,6 +24,11 @@ function Editor({ template, frameworks, types, departments, onSaved, onCancel, o
   const [preview, setPreview] = useState<TemplatePreview | null>(null);
   const frozen = template?.frameworkSnapshot && draft.status !== "draft" && draft.frameworkId === template.frameworkId;
   const framework = frozen ? template!.frameworkSnapshot! : frameworks.find((item) => item._id === draft.frameworkId);
+  const coreCompetencies = framework?.competencies.filter((item) => item.core) ?? [];
+  const departmentalSections = draft.sections.map((section) => ({
+    ...section,
+    competencyIds: section.competencyIds.filter((id) => !coreCompetencies.some((item) => item._id === id)),
+  }));
   const readOnly = draft.status === "archived";
   const restrictions = framework?.applicableEmploymentTypeIds.map((item) => typeof item === "string" ? item : item._id) ?? [];
   const disabled = busy || conflict || readOnly;
@@ -32,7 +37,7 @@ function Editor({ template, frameworks, types, departments, onSaved, onCancel, o
     if (disabled) return;
     setError(""); setPreview(null);
     try {
-      const values = templatePatch(draft, template);
+      const values = templatePatch({ ...draft, sections: departmentalSections }, template);
       setBusy(true);
       if (previewOnly && template) setPreview(await previewTemplateChanges(template._id, values));
       else { await saveReviewTemplate(values, template?._id); onSaved(); }
@@ -150,7 +155,14 @@ function Editor({ template, frameworks, types, departments, onSaved, onCancel, o
       <div className="space-y-4 text-sm text-slate-600"><p>Leave types unselected to inherit framework targeting. This does not assign employees to reviews.</p><label className="flex items-center gap-3 font-medium text-slate-700"><input type="checkbox" checked={draft.evidenceRequired} onChange={(event) => change({ ...draft, evidenceRequired: event.target.checked })} />Require evidence in every section</label><p>Evidence rules configure future responses; files are not uploaded here.</p></div>
     </fieldset><p className="mt-4 text-xs text-slate-500">Changing the framework clears selected criteria and employment types; section titles and questions remain.</p></section>
     {!frameworks.some((item) => item.status !== "archived") && !template && <p className="mt-4 text-sm text-slate-600">Create a draft or active framework in <Link className="text-blue-600 underline" href="/hr/performance-framework">Framework Overview</Link> first.</p>}
-    <TemplateSectionsEditor sections={draft.sections} competencies={framework?.competencies ?? []} kpis={framework?.kpis ?? []} disabled={disabled} onChange={(sections) => change({ ...draft, sections })} />
+    {coreCompetencies.length > 0 && <section className="mb-5 rounded-xl border border-slate-200 p-4">
+      <h3 className="font-semibold">Core Competencies</h3>
+      <p className="mt-1 text-sm text-slate-600">Required section · {framework?.coreWeight}% of the score</p>
+      <ul className="mt-2 list-inside list-disc text-sm">
+        {coreCompetencies.map((item) => <li key={item._id}>{item.name}</li>)}
+      </ul>
+    </section>}
+    <TemplateSectionsEditor sections={departmentalSections} competencies={framework?.competencies.filter((item) => !item.core) ?? []} kpis={framework?.kpis ?? []} disabled={disabled} onChange={(sections) => change({ ...draft, sections })} />
     <div className="mt-6 flex flex-wrap gap-3"><button type="button" className={buttonClass} disabled={disabled || !draft.frameworkId} onClick={() => void submit(false)}>{busy ? "Working..." : template ? "Save template" : "Create Draft"}</button>{template && <button type="button" className={secondaryClass} disabled={disabled} onClick={() => void submit(true)}>Preview changes</button>}</div>
     {!template && <p className="mt-3 text-xs text-slate-500">Save the draft first to preview and activate it.</p>}
     {preview && <TemplatePreviewContent preview={preview} proposed />}

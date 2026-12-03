@@ -40,7 +40,7 @@ export function templateDraft(template?: ReviewTemplate): TemplateDraft {
     departmentIds: [...(template?.departmentIds ?? [])],
     status: template?.status ?? "draft",
     evidenceRequired: template?.evidenceRequired ?? false,
-    sections: (template?.sections ?? []).map((section, index) => ({
+    sections: (template?.sections ?? []).filter((section) => !section.core).map((section, index) => ({
       ...section,
       key: section._id ?? `section-${index}`,
       questions: section.questions.map((question, index) => ({

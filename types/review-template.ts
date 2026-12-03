@@ -11,6 +11,7 @@ export interface TemplateQuestion {
   required: boolean;
 }
 export interface TemplateSection {
+  core?: boolean;
   _id?: string;
   title: string;
   competencyIds: string[];
@@ -37,6 +38,7 @@ export interface TemplateInput {
   status: FrameworkStatus;
 }
 export interface TemplateFramework {
+  coreWeight?: number;
   enabledReviewers?: import("./review-cycle").ReviewerRole[];
   name: string;
   status?: FrameworkStatus;
