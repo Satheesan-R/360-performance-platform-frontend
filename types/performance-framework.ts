@@ -11,6 +11,7 @@ export interface FrameworkEmploymentType {
 }
 
 export interface PerformanceFramework {
+  coreWeight?: number;
   _id: string;
   name: string;
   description: string;
@@ -27,6 +28,8 @@ export interface PerformanceFramework {
 }
 
 export interface FrameworkInput {
+  coreWeight?: number;
+  enableCoreCompetencies?: boolean;
   name: string;
   description: string;
   applicableEmploymentTypeIds: string[];

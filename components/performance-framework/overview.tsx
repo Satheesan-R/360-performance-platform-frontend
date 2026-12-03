@@ -296,6 +296,9 @@ export function FrameworkForm({
   const [rolesText, setRolesText] = useState(
     draft.applicableJobRoles.join("\n"),
   );
+  const [enableCore, setEnableCore] = useState(false);
+  const [coreWeight, setCoreWeight] = useState(String(framework?.coreWeight ?? 50));
+  const configureCore = !framework || framework.coreWeight !== undefined || enableCore;
   const [saving, setSaving] = useState(false);
   const [conflict, setConflict] = useState(false);
   const [error, setError] = useState("");
@@ -339,6 +342,8 @@ export function FrameworkForm({
         name: draft.name.trim(),
         description: draft.description.trim(),
         applicableJobRoles: roles,
+        ...(configureCore ? { coreWeight: Number(coreWeight) } : {}),
+        ...(enableCore ? { enableCoreCompetencies: true } : {}),
       };
       // Preserve previously assigned inactive types during edits unless the selection changes.
       if (
@@ -365,6 +370,19 @@ export function FrameworkForm({
       <h2 className="mb-5 text-lg font-bold">
         {framework ? "Edit framework" : "Create framework"}
       </h2>
+      {framework?.status === "draft" && framework.coreWeight === undefined && (
+        <label className="mb-4 flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={enableCore} onChange={(event) => setEnableCore(event.target.checked)} />
+          Enable Core Competencies for this framework
+        </label>
+      )}
+      {configureCore && (
+        <label className="mb-4 block text-sm">
+          <span className="font-medium">Core competency weight (%)</span>
+          <input className="mx-2 rounded-lg border border-slate-300 p-2" type="number" min="0" max="100" step="any" required value={coreWeight} onChange={(event) => setCoreWeight(event.target.value)} />
+          <span>Departmental weight {100 - Number(coreWeight)}%</span>
+        </label>
+      )}
       {error && (
         <p
           role="alert"
