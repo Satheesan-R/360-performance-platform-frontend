@@ -7,6 +7,7 @@ import ProtectedRoute from "@/components/auth/protected-route";
 import { clearSession, getCurrentUser } from "@/lib/auth";
 import { organizationNavigation } from "@/components/organization/navigation";
 import { frameworkNavigation } from "@/components/performance-framework/navigation";
+import GoalSidebarMenu from "@/components/goals/sidebar-menu";
 
 const navigation = [
   { label: "Dashboard", href: "/hr/dashboard", short: "DB" },
@@ -17,8 +18,8 @@ const navigation = [
     href: "/hr/performance-framework",
     short: "PF",
   },
-  { label: "Review Cycles", href: "/hr/review-cycles", short: "RC" },
   { label: "Goals & OKRs", href: "/hr/goals", short: "GO" },
+  { label: "Review Cycles", href: "/hr/review-cycles", short: "RC" },
   { label: "Normalisation", href: "/hr/normalisation", short: "NM" },
   {
     label: "Promotion & Development",
@@ -83,6 +84,9 @@ export default function HrShell({ children }: { children: ReactNode }) {
             {navigation.map((item) => {
               const active =
                 pathname === item.href || pathname.startsWith(item.href + "/");
+              if (item.href === "/hr/goals") {
+                return <GoalSidebarMenu key={item.href} currentPath={pathname} onNavigate={() => setMenuOpen(false)} />;
+              }
               if (
                 item.href === "/hr/organization" ||
                 item.href === "/hr/performance-framework"

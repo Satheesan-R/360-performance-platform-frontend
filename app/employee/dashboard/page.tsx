@@ -1,4 +1,6 @@
-﻿const cards = [
+﻿import EmployeeProposalEntry from "@/components/goals/employee-proposal-entry";
+
+const cards = [
   {
     label: "Current goals",
     value: "—",
@@ -83,6 +85,7 @@ export default function EmployeeDashboardPage() {
         <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
           <h2 className="text-lg font-bold text-slate-900">Quick actions</h2>
           <div className="mt-5 space-y-3">
+            <EmployeeProposalEntry />
             <a
               href="/employee/profile"
               className="block rounded-xl border border-slate-200 p-4 transition hover:border-blue-300 hover:bg-blue-50"
