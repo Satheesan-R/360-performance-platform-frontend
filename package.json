@@ -8,6 +8,13 @@
     "start": "next start",
     "lint": "eslint",
     "test:goals": "node --test tests/goals.test.mjs tests/goals-service.test.mjs",
+    "test:overview": "node --test tests/goals-overview.test.mjs",
+    "test:plans": "node --test tests/goals-plans.test.mjs",
+    "test:create-plan": "node --test tests/goals-create-plan.test.mjs",
+    "test:objectives": "node --test tests/goals-objectives.test.mjs",
+    "test:create-objective": "node --test tests/goals-create-objective.test.mjs",
+    "test:create-objective:browser": "node tests/goals-create-objective.browser.mjs",
+    "typecheck:goals": "tsc --noEmit -p tsconfig.goals.json",
     "test:organization": "node --test tests/organization-hierarchy.test.mjs tests/organization-response.test.mjs",
     "test:framework": "node --test tests/performance-framework-service.test.mjs tests/framework-criteria.test.mjs tests/framework-scoring.test.mjs tests/review-template.test.mjs"
   },
