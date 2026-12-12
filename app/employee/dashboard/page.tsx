@@ -1,5 +1,7 @@
 ﻿import EmployeeProposalEntry from "@/components/goals/employee-proposal-entry";
 
+import Link from "next/link";
+
 const cards = [
   {
     label: "Current goals",
@@ -95,7 +97,7 @@ export default function EmployeeDashboardPage() {
                 Check your employee information.
               </p>
             </a>
-            <a
+            <Link
               href="/employee/goals"
               className="block rounded-xl border border-slate-200 p-4 transition hover:border-blue-300 hover:bg-blue-50"
             >
@@ -103,7 +105,7 @@ export default function EmployeeDashboardPage() {
               <p className="mt-1 text-sm text-slate-500">
                 Track goal progress and updates.
               </p>
-            </a>
+            </Link>
             <a
               href="/employee/feedback"
               className="block rounded-xl border border-slate-200 p-4 transition hover:border-blue-300 hover:bg-blue-50"

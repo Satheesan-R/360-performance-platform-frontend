@@ -1,0 +1,62 @@
+import fs from "node:fs/promises";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+const prior = (await fs.readFile("tests/goals-check-ins.browser.mjs", "utf8")).replaceAll("\r\n", "\n");
+const source = await fs.readFile("tests/goals-reports.test.mjs", "utf8");
+const fixture = source.slice(source.indexOf("const actor ="), source.indexOf('test("all lifecycle'));
+const entry = `
+const React=require('react'),{createRoot}=require('react-dom/client'),{createPrototypePlanStore}=require('./prototype-plans'),utils=require('./reports-utils'),Reports=require('./progress-reports').default;
+${fixture}
+const scenario=new URLSearchParams(location.search).get('scenario')||'normal';
+const historyPolicy={grants:[{goalId:'1',employeeId:actor.employee.id,userId:actor.id,metadata:true,fields:[]}]};
+const patch={historyPolicy};if(scenario==='no-export')patch.reportPolicy=undefined;
+if(scenario==='null-zero')patch.objectives=[goal('zero',{reportedProgress:0,verifiedProgress:0}),goal('null',{reportedProgress:null,verifiedProgress:null})];
+if(scenario==='restricted')patch.reportPolicy={exportGrants:reportPolicy.exportGrants,fieldGrants:[]};
+const store=reportStore(patch),real=store.reportAdapterForContext('fixed');let reads=0,exports=0,identity='fixed',release,releaseExport,fail=false,revoked=false,notify;
+const adapter={async get(q,signal){reads++;if(scenario==='error'||fail)throw Error('Private database internals');const r=await real.get(q,signal);if(revoked){r.canExport=false;r.rows=[];return utils.makeReport([],q,{plans:[],departments:[],teams:[]},r.asOf,false)}if(scenario==='invalid')r.summary.total=1;
+if(scenario==='loading'||scenario==='late'&&identity==='fixed'||scenario==='filter-late'&&q.search==='Goal 1')return new Promise(resolve=>release=()=>resolve(r));return r;},
+async exportCsv(q,signal){exports++;if(scenario==='export-revoked'){revoked=true;throw Error('Forbidden')}if(scenario==='export-error')throw Error('Private export internals');const blob=await real.exportCsv(q,signal);if(scenario==='export-late')return new Promise(resolve=>releaseExport=()=>resolve(blob));return blob;}};
+const createURL=URL.createObjectURL.bind(URL);URL.createObjectURL=blob=>{window.harness.blob=blob;window.harness.downloads++;return createURL(blob)};
+window.harness={store,get reads(){return reads},get exports(){return exports},downloads:0,paths:[],resolve(){release?.()},resolveExport(){releaseExport?.()},changeIdentity(){identity='other';store.setContext('other',{...actor,id:'other'});notify?.();release?.();releaseExport?.();},deny(){fail=true;notify?.()},async create(){await store.objectiveCreateAdapter.create({mode:'assign',planId:'p',scope:'organization',ownerId:'emp_hr',title:'New shared Goal',description:'Created in shared state',parentId:'',standaloneReason:''});}};
+function App(){const revision=React.useSyncExternalStore(store.subscribe,store.getSnapshot,store.getSnapshot),[epoch,setEpoch]=React.useState(0);notify=()=>setEpoch(n=>n+1);return React.createElement(Reports,{adapter,identityKey:identity,refreshKey:revision+epoch,isCurrent:()=>identity==='fixed',onDetails:id=>window.harness.paths.push('details:'+id),onHistory:id=>window.harness.paths.push('history:'+id)});}
+createRoot(document.getElementById('root')).render(React.createElement(App));`;
+const checks = `
+  await command('Page.navigate',{url:base+'/login'});await waitText('Sign');
+  for(const role of ['hr','employee','department_manager','tech_lead']){await authenticate(role);await command('Page.navigate',{url:base+'/employee/goals/progress-reports'});await waitText('Export permission is unavailable');assert.equal(await evaluate('location.pathname'),'/employee/goals/progress-reports');await checkLabels();if(role==='hr'){await waitText('6 matching Goals');assert.equal(await evaluate("getComputedStyle(document.querySelector('aside')).backgroundColor"),'rgb(255, 255, 255)')}else await waitText('0 matching Goals');}
+  await authenticate('department_manager');await command('Page.navigate',{url:base+'/hr/goals/objectives'});await until(()=>evaluate("location.pathname!=='/hr/goals/objectives'"),'HR route remains guarded');
+  await authenticate('admin');await command('Page.navigate',{url:base+'/employee/goals/progress-reports'});await until(()=>evaluate("location.pathname!=='/employee/goals/progress-reports'"),'unsupported role redirect');
+  await authenticate('hr');await command('Page.navigate',{url:base+'/employee/goals'});await waitText('Accountable owner');await click('Progress Reports');await waitText('6 matching Goals');
+  await click('Goal details');await click('Details');await waitText('Goal information');assert.match(await evaluate('location.pathname'),/^\\/hr\\/goals\\/objectives\\//);
+  for(const name of ['analytics','review-cycles','audit']){await command('Page.navigate',{url:base+'/hr/'+name});await waitText('This module is ready for development');}
+  await command('Page.navigate',{url:base+'/employee/goals/progress-reports'});await waitText('6 matching Goals');await evaluate("sessionStorage.removeItem('performance_platform_token');sessionStorage.removeItem('performance_platform_user');window.dispatchEvent(new Event('performance-auth-change'))");await until(()=>evaluate("location.pathname==='/login'"),'logout');
+  async function scenario(name){await command('Page.navigate',{url:harnessURL+'/?scenario='+name});await waitText('Progress Reports');if(!['loading','late','error','invalid'].includes(name))await waitText('matching Goals');}
+  await command('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:path.join(profile,'downloads')},null);
+  await scenario('normal');await viewport(1440);await waitText('9 matching Goals');await waitText('60.86%');await waitText('55.33%');await waitText('6/7 eligible Goals with values');await waitText('7 unknown verification state');await checkLabels();await screenshot('overview');
+  await click('Department & team');await waitText('Unassigned / unavailable');await waitText('Backend Engineering');await screenshot('groups');
+  await click('Goal details');assert.equal(await evaluate("document.querySelectorAll('tbody tr').length"),8);await screenshot('details');await click('Next');assert.equal(await evaluate("document.querySelectorAll('tbody tr').length"),1);await waitText('Page 2 of 2');await click('Previous');await click('Details');await click('History');assert.deepEqual(await evaluate('harness.paths'),['details:1','history:1']);
+  await evaluate("(()=>{const b=Array.from(document.querySelectorAll('button')).find(b=>b.textContent==='Export CSV');b.click();b.click()})()");await waitText('CSV downloaded');assert.equal(await evaluate('harness.exports'),1);assert.equal(await evaluate('harness.blob.text().then(s=>s.split(String.fromCharCode(13,10)).length)'),11);
+  await until(async()=>{try{return (await fs.readFile(path.join(profile,'downloads','goal-progress-report.csv'),'utf8')).includes('Goal 9')}catch{return false}},'actual CSV browser download');
+  await fill('scope','individual');await waitText('unapplied changes');await click('Export CSV');await waitText('CSV downloaded');assert.equal(await evaluate('harness.blob.text().then(s=>s.split(String.fromCharCode(13,10)).length)'),11);
+  await click('Apply filters');await waitText('4 matching Goals');await waitText('Page 1 of 1');await click('Overview');await waitText('70%');await waitText('65%');await screenshot('filtered');await click('Export CSV');await waitText('CSV downloaded');assert.equal(await evaluate('harness.blob.text().then(s=>s.split(String.fromCharCode(13,10)).length)'),6);
+  await fill('search','nonsense-xyz');await click('Apply filters');await waitText('No matching authorized Goals');await waitText('Unavailable');await screenshot('empty');await click('Reset');await waitText('9 matching Goals');
+  await fill('departmentId','dep_eng');await click('Apply filters');await waitText('2 matching Goals');await click('Reset');await waitText('9 matching Goals');await fill('teamId','team_backend');await click('Apply filters');await waitText('2 matching Goals');await click('Reset');await waitText('9 matching Goals');await fill('status','completed');await click('Apply filters');await waitText('1 matching Goals');await click('Reset');await waitText('9 matching Goals');await fill('search','report hr');await click('Apply filters');await waitText('9 matching Goals');
+  await evaluate('harness.create()');await waitText('10 matching Goals');await screenshot('shared-refresh');
+  await scenario('null-zero');await waitText('0%');await waitText('1/2 eligible Goals with values');await click('Goal details');await waitText('Unavailable');await waitText('Verification state unknown');
+  await scenario('no-export');assert.equal(await evaluate("Array.from(document.querySelectorAll('button')).find(b=>b.textContent==='Export CSV').disabled"),true);
+  await scenario('restricted');await click('Goal details');assert.doesNotMatch(await text(),/Report HR|Backend Engineering/);await waitText('Unavailable');
+  await scenario('filter-late');await fill('search','Goal 1');await click('Apply filters');await waitText('Loading authorized report');await fill('search','Goal 2');await click('Apply filters');await waitText('1 matching Goals');await click('Goal details');await waitText('Goal 2');await evaluate('harness.resolve()');await delay(150);assert.doesNotMatch(await text(),/Goal 1/);
+  await scenario('export-late');await click('Export CSV');await waitText('Exporting');await fill('scope','individual');await click('Apply filters');await waitText('4 matching Goals');await evaluate('harness.resolveExport()');await delay(100);assert.equal(await evaluate('harness.downloads'),0);
+  await scenario('export-late');await click('Export CSV');await waitText('Exporting');await evaluate('harness.changeIdentity()');await evaluate('harness.resolveExport()');await delay(150);assert.equal(await evaluate('harness.downloads'),0);assert.doesNotMatch(await text(),/Goal 1/);
+  await scenario('export-revoked');await click('Export CSV');await waitText('Export unavailable');await waitText('0 matching Goals');assert.doesNotMatch(await text(),/Goal 1/);assert.equal(await evaluate('harness.downloads'),0);
+  await scenario('export-error');await click('Export CSV');await waitText('Export unavailable');assert.doesNotMatch(await text(),/Private export/);assert.equal(await evaluate('harness.downloads'),0);
+  await scenario('late');await waitText('Loading authorized report');await evaluate('harness.changeIdentity()');await delay(150);assert.doesNotMatch(await text(),/Goal 1|60.86%/);
+  for(const name of ['error','invalid']){await scenario(name);await waitText('No partial results');assert.doesNotMatch(await text(),/Private database|60.86%/)}
+  await scenario('normal');await evaluate('harness.deny()');await waitText('No partial results');assert.doesNotMatch(await text(),/Goal 1|60.86%/);
+  await scenario('loading');await waitText('Loading authorized report');
+  await scenario('normal');for(const width of [1600,1440,768,390,320])await viewport(width);await screenshot('mobile');await click('Goal details');await viewport(320);await screenshot('mobile-details');
+  assert.deepEqual(errors,[],'No browser exceptions');assert.deepEqual(requests.filter(u=>/\\/api\\/(?:goals|goal-plans|employees|teams|departments)(?:[/?]|$)/.test(u)),[],'No live Goal/org API');
+  console.log('PASS UI15: actual Next four-role access, guarded HR routes, My Goals/Details navigation, Analytics/Audit/Review Cycles preservation; actual React reports, filters, means/denominators, null/zero, groups, pages, shared refresh, independent navigation/export permissions, actual complete CSV download, applied filters, duplicate prevention, permission revocation, delayed filter/export and identity responses, errors, labels and mobile; zero live Goal APIs or browser exceptions.');
+`;
+let runner = prior.slice(0, prior.indexOf("const fixtureFile =")) + `const entry=${JSON.stringify(entry)};\n` + prior.slice(prior.indexOf('await fs.writeFile(path.join(harnessSource, "entry.js"), entry);'), prior.indexOf("  // Ordinary Next routes")) + checks + prior.slice(prior.indexOf("} catch (error) {\n  try { await screenshot"));
+runner = runner.replaceAll("ui10", "ui15").replaceAll("UI10", "UI15");
+const out = path.resolve("build/ui15-browser-runner.mjs"); await fs.mkdir(path.dirname(out), { recursive: true }); await fs.writeFile(out, runner); await import(pathToFileURL(out).href);

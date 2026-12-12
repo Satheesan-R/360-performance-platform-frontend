@@ -106,6 +106,12 @@ const objective = id => node => node.props.row?.id === id;
 function props(overrides = {}) { return { adapter: createPrototypePlanStore().objectivesAdapter, query: { ...defaultQuery }, onQueryChange() {}, prototype: true, ...overrides }; }
 const planInput = { title: "New session draft", description: "", startDate: "2027-01-01", endDate: "2027-06-30", graceDays: 0, approvalRequired: true };
 
+test("UI 06 detail routes keep the existing Objectives sidebar entry selected", () => {
+  const Sidebar = modules()("sidebar-menu.tsx").default;
+  const html = renderToStaticMarkup(React.createElement(Sidebar, { currentPath: "/hr/goals/objectives/individual", onNavigate() {} }));
+  assert.match(html, /href="\/hr\/goals\/objectives"[^>]*aria-current="page"/);
+});
+
 test("complete summary counts stay independent of all filters and pagination", () => {
   const source = rows(); const before = JSON.stringify(source);
   const summary = { total: 6, active: 4, draft: 1, completed: 1, cancelled: 0 };

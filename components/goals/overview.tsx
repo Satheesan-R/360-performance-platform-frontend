@@ -1,4 +1,5 @@
 "use client";
+import { verifiedLabel } from "./overview-utils";
 
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
@@ -112,7 +113,7 @@ export default function GoalOverview({ load, destinations = noDestinations, onAc
                   </th>
                   <td className={styles.statusCell}>{label(goal.scope)}<small>{label(goal.status)} · {label(goal.approval)}</small></td>
                   <td className={styles.reportedCell}><Progress value={goal.reportedProgress} title={goal.title} /></td>
-                  <td className={styles.verifiedCell}><Progress value={goal.verifiedProgress} title={goal.title} verified /></td>
+                  <td className={styles.verifiedCell}><Progress value={goal.verifiedProgress} title={goal.title} unverified={goal.unverified} verified /></td>
                 </tr>)}</tbody>
               </table>
             </div>}
@@ -139,8 +140,8 @@ function Metric({ title, value, children }: { title: string; value: string; chil
   return <article className={`${styles.card} ${styles.metric}`}><h2>{title}</h2><strong className={styles.number}>{value}</strong><small>{children}</small></article>;
 }
 
-function Progress({ value, title, verified = false }: { value: number | null; title: string; verified?: boolean }) {
-  const text = formatProgress(value);
+function Progress({ value, title, unverified, verified = false }: { value: number | null; title: string; unverified?: boolean; verified?: boolean }) {
+  const text = verifiedLabel(value, verified && unverified, formatProgress(value));
   return <div className={styles.progress}>
     <span className={styles.mobileProgressLabel}>{verified ? "Verified" : "Reported"}</span><span>{text}</span>
     {text !== "Unavailable" && <div className={styles.track} role="progressbar" aria-label={`${verified ? "Verified" : "Reported"} progress: ${title}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={value!} aria-valuetext={text}>

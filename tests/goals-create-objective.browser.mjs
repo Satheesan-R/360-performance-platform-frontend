@@ -123,8 +123,9 @@ try {
   await choose("planId", "demo-2"); await waitField("scope");
   assert.equal(await evaluate("document.querySelector('[name=scope]').value"), "");
   await choose("planId", "demo-plan"); await choose("scope", "department"); await choose("departmentId", "dep_eng"); await choose("ownerId", "emp_manager"); await choose("parentId", "org");
-  await click("Create Objective"); await waitText("Objective created"); await click("Back to Objectives"); await waitText("1 matching objective");
-  assert.match(await text(), /UI05 browser department/); assert.match(await text(), /Not submitted/); assert.match(await text(), /Unavailable/);
+  await click("Create Objective"); await waitText("Objective created"); await click("View Goal Details"); await waitText("No Key Results available"); await click("← Objectives"); await waitText("Objective list");
+  await evaluate("(() => { const el=document.querySelector('input[type=search]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,'UI05 browser department'); el.dispatchEvent(new Event('input',{bubbles:true})); })()");
+  await waitText("1 matching objective"); assert.match(await text(), /UI05 browser department/); assert.match(await text(), /Not submitted/); assert.match(await text(), /Unavailable/);
   await click("Clear filters"); await waitText("7 matching objectives");
   const beforeSearchCount = await evaluate("document.querySelector('section[aria-label=\"Objective summary counts\"]').innerText");
   const searchSelector = await evaluate("document.querySelector('input[type=search]').id");
@@ -138,7 +139,7 @@ try {
   await evaluate("Array.from(document.querySelectorAll('button')).find(el=>el.textContent==='View summary').focus()");
   await command("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r", unmodifiedText: "\r" });
   await command("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
-  await waitText("Objective summary"); assert.match(await text(), /View Goal Details \(UI 06\)/);
+  await waitText("Objective summary"); assert.match(await text(), /View Goal Details/);
   await navigate("/hr/goals/plans"); await waitText("Goal Plans"); await waitText("Banking Application Delivery");
   await until(() => evaluate("Array.from(document.querySelectorAll('article')).some(card=>card.textContent.includes('Banking Application Delivery') && card.textContent.includes('7 visible objectives'))"), "UI 02 count updates");
   await navigate("/hr/goals/overview"); await waitText("Goal & OKR Overview"); await waitText("7");
@@ -179,7 +180,7 @@ try {
   await fill("title", "UI05 employee proposal"); await choose("planId", "demo-plan"); await waitField("parentId"); await choose("parentId", "team"); await checkLabels();
   for (const width of [1440, 768, 390, 320]) await viewport(width);
   await screenshot("proposal-mobile"); await viewport(1440); await screenshot("proposal-desktop");
-  await click("Save proposal as draft"); await waitText("Objective created"); await click("Back to Objectives"); await waitText("1 matching objective");
+  await click("Save proposal as draft"); await waitText("Objective created"); await click("View Goal Details"); await waitText("No Key Results available"); await click("← Objectives"); await waitText("Objective list");
   assert.match(await text(), /UI05 employee proposal/); assert.doesNotMatch(await text(), /Develop the authentication module|\+ Create Objective/);
   await click("Clear filters"); await waitText("1 matching objective");
   await click("+ Propose Goal"); await waitText("Propose Individual Objective");

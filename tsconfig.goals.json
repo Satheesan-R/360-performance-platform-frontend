@@ -3,7 +3,7 @@
   "compilerOptions": { "incremental": false },
   "include": [
     "next-env.d.ts", "components/goals/*.ts", "components/goals/*.tsx", "app/hr/goals/**/*.tsx",
-    "app/employee/goals/propose/page.tsx", "app/employee/goals/objectives/page.tsx", "app/employee/dashboard/page.tsx"
+    "app/employee/goals/**/*.tsx", "app/employee/dashboard/page.tsx"
   ],
   "exclude": ["node_modules"]
 }

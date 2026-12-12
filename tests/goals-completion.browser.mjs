@@ -1,0 +1,67 @@
+import fs from "node:fs/promises";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+// Existing CDP/webpack runner bundles the actual React components and shared store.
+// All fixed trusted identities and scenarios remain in ignored test artifacts.
+const prior = (await fs.readFile("tests/goals-check-ins.browser.mjs", "utf8")).replaceAll("\r\n", "\n");
+const baseSource = await fs.readFile("tests/goals-check-ins.test.mjs", "utf8");
+const baseFixture = baseSource.slice(baseSource.indexOf("const owner ="), baseSource.indexOf("const input ="));
+const source = await fs.readFile("tests/goals-completion.test.mjs", "utf8");
+const fixture = source.slice(source.indexOf("const { owner, reviewer, delegate, approvalPolicy }"), source.indexOf('test("eligible owner'));
+const entry = `
+const React=require('react'),{createRoot}=require('react-dom/client');
+const {createPrototypePlanStore}=require('./prototype-plans'),{mutateApproval}=require('./prototype-approvals'),{appendCheckIn}=require('./prototype-check-ins'),{decideVerification}=require('./prototype-verification');
+const {completionWorkspace,mutateCompletion}=require('./prototype-completion'),{requestBody,decisionBody}=require('./completion-validation');
+const {CompletionError}=require('./completion.types');
+const Completion=require('./completion-requests').default,MyGoals=require('./my-goals').default,Details=require('./goal-details').default,CompletionActions=require('./completion-actions').default,{useCompletion}=require('./use-completion');
+const fixtures=(()=>{${baseFixture};return {context,owner,reviewer,delegate,approvalPolicy,goal,definition,milestone}})();
+${fixture}
+const scenario=new URLSearchParams(location.search).get('scenario')||'owner';let c=ready();
+if(scenario==='rounded')c=ready(undefined,9.9999);
+if(['inbox','restricted','stale-proof'].includes(scenario)){c=request(c);if(scenario==='stale-proof')c=append(c,'k',11);c.actor=reviewer;}
+if(scenario==='restricted')c.completionPolicy.grants=c.completionPolicy.grants.map(g=>({...g,proof:g.employeeId!==reviewer.employee.id}));
+if(scenario==='history')c=decide(request(c));
+if(['children','blended','cancelled'].includes(scenario)){c=tree(scenario==='blended'?'blended':'children_only');if(scenario==='cancelled'){c.goals[0].status='cancelled';delete c.goals[0].completion;c.completionState={records:[],events:[]};}}
+const store=storeFor(c,c.actor),root=createRoot(document.getElementById('root'));let bound=store.completionAdapterForContext('fixed'),writes=0,recover=false,releases=[];
+let changeIdentity,bump;let nowCurrent=true;
+const adapter={load:async(signal)=>{if(scenario==='loading')return new Promise(()=>{});if(scenario==='error'||scenario==='refresh'&&writes&&!recover)throw Error('Load unavailable');return bound.load(signal);},request:async(...args)=>{writes++;harness.payloads.push(args[1]);if(scenario==='late')await new Promise(r=>releases.push(r));if(scenario==='stale')throw new CompletionError('STALE_REVISION','Changed');const r=await bound.request(...args);if(scenario==='uncertain')throw Error('Network receipt lost');return r;},decide:async(...args)=>{writes++;harness.payloads.push(args[2]);return bound.decide(...args);}};
+window.harness={store,get writes(){return writes},payloads:[],recover(){recover=true},changeIdentity(){nowCurrent=false;store.setContext('new',delegate);bound=store.completionAdapterForContext('new');changeIdentity();releases.forEach(r=>r());},bump(){bump();}};
+const current=()=>nowCurrent;
+function App(){const[revision,setRevision]=React.useState(store.getSnapshot()),[identity,setIdentity]=React.useState('fixed'),[view,setView]=React.useState('workspace');React.useEffect(()=>store.subscribe(()=>setRevision(store.getSnapshot())),[]);changeIdentity=()=>{setIdentity('new');setView('workspace')};bump=()=>setRevision(n=>n+1);const self=identity==='fixed'?c.actor.employee:delegate.employee;
+const controller=useCompletion(adapter,self.id,revision,current),actions=id=>React.createElement(CompletionActions,{goal:controller.data?.goals.find(g=>g.id===id),onOpen:()=>setView('workspace')});
+if(view==='mine')return React.createElement(MyGoals,{adapter:store.myGoalsAdapterForContext('fixed'),identityKey:identity,employeeId:self.id,refreshKey:revision,completionActions:actions});
+if(view==='details')return React.createElement(Details,{adapter:store.detailAdapterForContext('fixed',true),goalId:'g',identityKey:identity,refreshKey:revision,isCurrent:current,completionActions:actions});
+return React.createElement(React.Fragment,null,React.createElement('nav',null,React.createElement('button',{onClick:()=>setView('mine')},'Existing My Goals'),React.createElement('button',{onClick:()=>setView('details')},'Existing Goal Details')),React.createElement(Completion,{adapter,identityKey:identity,employeeId:self.id,initialGoalId:['children','blended','cancelled'].includes(scenario)?'parent':'g',refreshKey:revision,isCurrent:identity==='fixed'?current:()=>true}));}
+root.render(React.createElement(App));`;
+const checks = `
+  await command('Page.navigate',{url:base+'/login'});await waitText('Sign');
+  for(const role of ['hr','employee','department_manager','tech_lead']){await authenticate(role);await command('Page.navigate',{url:base+'/employee/goals/completion-requests?goalId=private'});await waitText('Completion Requests');await waitText('Selected Goal is unavailable');assert.equal(await evaluate('location.pathname'),'/employee/goals/completion-requests');}
+  await authenticate('admin');await command('Page.navigate',{url:base+'/employee/goals/completion-requests'});await until(()=>evaluate("location.pathname!=='/employee/goals/completion-requests'"),'unauthorized role redirect');
+  await authenticate('hr');await command('Page.navigate',{url:base+'/employee/goals'});await waitText('Accountable owner');await click('Completion Requests');await waitText('Trusted completion assignments');assert.equal(await evaluate("getComputedStyle(document.querySelector('aside')).backgroundColor"),'rgb(255, 255, 255)');
+  await evaluate("sessionStorage.removeItem('performance_platform_token');sessionStorage.removeItem('performance_platform_user');window.dispatchEvent(new Event('performance-auth-change'))");await until(()=>evaluate("location.pathname==='/login'"),'logout');
+  async function scenario(name){acceptDialogs=true;await command('Page.navigate',{url:harnessURL+'/?scenario='+name});await waitText('Completion Requests');if(['inbox','restricted','stale-proof'].includes(name))await waitText('No matching authorized');else if(!['loading','error'].includes(name))await waitText('Completion readiness');acceptDialogs=false;}
+  async function selectGoal(){await click('Review readiness');await waitText('Request completion');}
+  async function confirm(){await evaluate("document.querySelector('[name=confirmed]').click()");}
+  async function doubleSubmit(){await evaluate("(()=>{const b=document.querySelector('button[type=submit]');b.click();b.click()})()");}
+  await scenario('owner');await viewport(1440);await fill('search','.*');await waitText('No matching authorized');assert.equal(await evaluate("document.querySelectorAll('main section strong')[1].textContent"),'1');await fill('search','employee a');await waitText('Ready to request');await fill('planId','p');await click('Clear filters');await selectGoal();await checkLabels();await screenshot('readiness-desktop');await fill('reason','All outcomes independently verified');await confirm();
+  for(const width of [1600,1440,768,390,320])await viewport(width);await screenshot('readiness-mobile');await viewport(1440);await doubleSubmit();await waitText('Request saved. Goal remains Active.');assert.equal(await evaluate('harness.writes'),1);assert.equal(await evaluate("harness.store.getObjectives()[0].status"),'active');assert.deepEqual(await evaluate('Object.keys(harness.payloads[0]).sort()'),['confirmed','expectedApprovalRevision','expectedCheckInRevision','expectedCompletionRevision','expectedVersion','reason']);
+  await scenario('rounded');await selectGoal();assert.equal(await evaluate("document.querySelector('button[type=submit]').disabled"),true);assert.equal(await evaluate('harness.writes'),0);await screenshot('blocked-desktop');
+  await scenario('inbox');await click('Pending decisions');await click('Review request');await waitText('Exact completion request');await checkLabels();await screenshot('review-desktop');await fill('decision','rejected');await confirm();await doubleSubmit();await waitText('rejection reason is required');await fill('reason','Evidence needs additional confirmation');await confirm();await screenshot('reject-desktop');await doubleSubmit();await waitText('Rejection recorded.');await click('Review request');await waitText('Decision: rejected');assert.equal(await evaluate('harness.writes'),1);
+  await scenario('inbox');await click('Pending decisions');await click('Review request');await confirm();await doubleSubmit();await waitText('Independent confirmation recorded. Goal is Completed.');assert.equal(await evaluate("harness.store.getObjectives().length"),0);await click('Review request');await waitText('Decision: confirmed');await screenshot('history-desktop');
+  await scenario('history');assert.equal(await evaluate("harness.store.getObjectives()[0].status"),'completed');await click('Existing My Goals');await waitText('Completed');await click('View completion history');await waitText('Completion Requests');await click('Existing Goal Details');await waitText('Goal progress');await click('View completion history');await waitText('Completion Requests');
+  for(const name of ['children','blended','cancelled']){await scenario(name);await waitText('Retained contribution weight 100%');if(name==='cancelled')await waitText('Cancelled contributor blocks completion');else await waitText('Eligible');await screenshot(name+'-desktop');}
+  for(const name of ['restricted','stale-proof']){await scenario(name);await click('Pending decisions');await click('Review request');if(name==='restricted'){await waitText('Restricted child and evidence information is withheld');assert.doesNotMatch(await text(),/example.com/);}else await waitText('Submitted proof is stale');assert.equal(await evaluate("document.querySelector('[name=decision] option[value=confirmed]').disabled"),true);await fill('decision','rejected');await fill('reason','Current proof is unavailable or changed');await confirm();await doubleSubmit();await waitText('Rejection recorded.');}
+  for(const name of ['refresh','uncertain','stale']){await scenario(name);await selectGoal();await fill('reason','Preserve this reviewed input');await confirm();await doubleSubmit();
+    if(name==='refresh'){await waitText('retry the refresh only');await evaluate('harness.recover()');await click('Refresh saved completion');await waitText('Request saved. Goal remains Active.');}
+    else {await waitText(name==='uncertain'?'Write outcome is uncertain.':'Save rejected.');assert.equal(await evaluate("document.querySelector('[name=reason]').value"),'Preserve this reviewed input');acceptDialogs=true;await click('Reload and reconcile');acceptDialogs=false;await waitText('Completion readiness');}
+    assert.equal(await evaluate('harness.writes'),1);
+  }
+  await scenario('owner');await selectGoal();await fill('reason','Private unsaved note');await confirm();await evaluate('harness.bump()');await waitText('proof or permissions changed');assert.equal(await evaluate("document.querySelector('[name=confirmed]').checked"),false);assert.equal(await evaluate("document.querySelector('[name=reason]').value"),'Private unsaved note');
+  await scenario('late');await selectGoal();await fill('reason','Private prior identity note');await confirm();await doubleSubmit();await evaluate('harness.changeIdentity()');await waitText('No matching authorized');assert.doesNotMatch(await text(),/Private prior identity note|Saved successfully/);
+  await scenario('error');await waitText('Unable to load authorized completion records');await scenario('loading');await waitText('Loading completion workspace');
+  assert.deepEqual(errors,[],'No browser exceptions');assert.deepEqual(requests.filter(u=>/\\/api\\/(?:goals|goal-plans|employees|teams|departments)(?:[/?]|$)/.test(u)),[],'No live Goal/org API');
+  console.log('PASS UI13: actual Next authorized role routes, navigation and shell; actual React/shared-store readiness, exact targets, child/blended/cancelled proof, immutable review/rejection/confirmation/history, privacy, duplicates, stale proof, uncertain writes, refresh-only recovery, identity isolation, completed entry points, labels and responsive widths; zero live Goal API calls or browser exceptions.');
+`;
+let runner = prior.slice(0, prior.indexOf("const fixtureFile =")) + `const entry=${JSON.stringify(entry)};\n` + prior.slice(prior.indexOf('await fs.writeFile(path.join(harnessSource, "entry.js"), entry);'), prior.indexOf("  // Ordinary Next routes")) + checks + prior.slice(prior.indexOf("} catch (error) {\n  try { await screenshot"));
+runner = runner.replaceAll("ui10", "ui13").replaceAll("UI10", "UI13").replace('console.error((await text()).slice(0, 6500));', 'console.error((await text()).slice(0, 6500)); console.error(errors);');
+const out = path.resolve("build/ui13-browser-runner.mjs"); await fs.mkdir(path.dirname(out), { recursive: true }); await fs.writeFile(out, runner); await import(pathToFileURL(out).href);

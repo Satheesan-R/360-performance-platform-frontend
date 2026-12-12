@@ -22,5 +22,13 @@ const relations: Record<string, GoalRelations> = {
   training: { ownerId: "emp_a", parentId: "org", departmentId: null, teamId: null },
 };
 export function getPrototypeObjectiveSeed(): PrototypeObjective[] {
-  return structuredClone(seed.map(row => ({ ...row, ...relations[row.id] })));
+  return structuredClone(seed.map(row => ({ ...row, ...relations[row.id],
+    // Explicit read-only detail data for an existing UI 01 record, not an API fallback.
+    ...(row.id === "individual" ? { version: 4, aggregationMode: "own_key_results" as const, keyResults: [
+      { id: "authentication-apis", title: "Complete authentication APIs", type: "increase" as const, baseline: 0, target: 10, unit: "APIs", evidenceRequired: true,
+        reportedActual: 8, verifiedActual: 6, reportedProgress: 80, verifiedProgress: 60, hasCheckIns: true, canEdit: false },
+      { id: "authentication-docs", title: "Publish authentication documentation", type: "milestone" as const, baseline: 0, target: 1, unit: "completion", evidenceRequired: false,
+        reportedActual: 0, verifiedActual: null, reportedProgress: 0, verifiedProgress: 0, hasCheckIns: false, canEdit: false },
+    ] } : {}),
+  })));
 }

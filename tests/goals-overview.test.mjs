@@ -97,6 +97,15 @@ const loadModule = modules();
 const { formatProgress, formatCount, pendingTotal, label, validatePlanContext } = loadModule("overview-utils.ts");
 const { loadDemoOverview } = loadModule("overview.fixture.ts");
 const sample = () => loadDemoOverview(null, new AbortController().signal);
+
+test("UI 09 Overview approval summary comes from the authorized shared workflow", async () => {
+  const m = modules(), store = m("prototype-plans.ts").prototypePlanStore;
+  store.setContext("hr:overview", { id: "hr-user", role: "hr" });
+  const data = await m("overview.fixture.ts").loadDemoOverview("demo-plan", new AbortController().signal);
+  assert.equal(data.summary.pendingDecisions.approvals, 0); assert.equal(data.access.decisionPages.approvals, true);
+  store.setContext(null); const denied = await m("overview.fixture.ts").loadDemoOverview(null, new AbortController().signal);
+  assert.equal(denied.access.decisionPages.approvals, false); assert.equal(denied.summary.pendingDecisions.approvals, null);
+});
 const deferred = () => { let resolve, reject; const promise = new Promise((yes, no) => { resolve = yes; reject = no; }); return { promise, resolve, reject }; };
 
 test("progress and counts distinguish zero, missing and malformed values", () => {
@@ -275,8 +284,14 @@ test("sidebar exposes implemented routes, highlights the current route and colla
   const html = renderToStaticMarkup(tree);
   assert.match(html, /href="\/hr\/goals\/overview" aria-current="page"/);
   assert.match(html, /href="\/hr\/goals"/);
-  assert.match(html, /aria-disabled="true"/);
-  assert.equal((html.match(/href=/g) ?? []).length, 4);
+  assert.match(html, /href="\/employee\/goals\/progress-reports"/);
+  assert.doesNotMatch(html, /aria-disabled="true"/);
+  assert.equal((html.match(/href=/g) ?? []).length, 12);
+  assert.equal((html.match(/href="\/employee\/goals\/progress-reports"/g) ?? []).length, 1);
+  assert.equal((html.match(/href="\/employee\/goals\/progress-history"/g) ?? []).length, 1);
+  assert.equal((html.match(/href="\/employee\/goals\/completion-requests"/g) ?? []).length, 1);
+  assert.equal((html.match(/href="\/employee\/goals\/verification"/g) ?? []).length, 1);
+  assert.match(html, /href="\/hr\/goals\/alignment"/);
   tree.props.children[0].props.onClick();
   assert.match(renderToStaticMarkup(Sidebar(props)), /id="goals-submenu" hidden/);
 });

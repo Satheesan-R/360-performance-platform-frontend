@@ -6,7 +6,7 @@ import { planDetailHref } from "./plans-utils";
 import { usePrototypePlansRevision } from "./use-prototype-plans";
 import { useGoalsSession } from "./use-goals-session";
 
-const destinations = { plan: planDetailHref };
+const destinations = { plan: planDetailHref, decisions: { approvals: "/employee/goals/approvals", verification: "/employee/goals/verification", completion: "/employee/goals/completion-requests" } };
 
 // The only app adapter importing fictional records. There is no live request/fallback.
 // Replace this adapter after the overview API contract and integration are approved.

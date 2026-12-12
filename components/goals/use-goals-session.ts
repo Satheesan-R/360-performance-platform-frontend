@@ -4,6 +4,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { getCurrentUser, getDashboardPath, getToken } from "@/lib/auth";
 import { prototypePlanStore } from "./prototype-plans";
+import { personalGoalRoles } from "./prototype-goal-eligibility";
 
 let snapshot = "pending";
 let epoch = 0;
@@ -19,13 +20,14 @@ function synchronizeSession(force = false) {
   synchronizing = true;
   try {
     const user = getCurrentUser();
-    const actor = getToken() && user?.id && ["hr", "employee"].includes(user.role) ? JSON.stringify([user.id, user.role]) : null;
+    const actorRole = user && personalGoalRoles.find(role => role === user.role);
+    const actor = getToken() && user?.id && actorRole ? JSON.stringify([user.id, actorRole]) : null;
     const next = actor ? `${user!.role}:${epoch}:${actor}` : `anonymous:${epoch}`;
     if (!force && next === snapshot) return;
     if (force) epoch++;
     snapshot = actor ? `${user!.role}:${epoch}:${actor}` : `anonymous:${epoch}`;
     // Clear shared drafts and records BEFORE publishing a new identity to React.
-    prototypePlanStore.setContext(actor ? snapshot : null, actor && user ? { id: user.id, email: user.email, role: user.role as "hr" | "employee" } : null);
+    prototypePlanStore.setContext(actor ? snapshot : null, actor && user && actorRole ? { id: user.id, email: user.email, role: actorRole } : null);
     listeners.forEach(listener => listener());
   } finally { synchronizing = false; }
 }
@@ -50,13 +52,14 @@ export function subscribeGoalsSession(listener: () => void): () => void {
   return () => { listeners.delete(listener); };
 }
 
-export function useGoalsSession(role: "hr" | "employee" = "hr"): string | null {
+export function useGoalsSession(role: "hr" | "employee" | "personal" = "hr"): string | null {
   const router = useRouter();
   const current = useSyncExternalStore(subscribeGoalsSession, getGoalsSessionSnapshot, serverSnapshot);
+  const allowed = role === "personal" ? personalGoalRoles.some(value => current.startsWith(`${value}:`)) : current.startsWith(`${role}:`);
   useEffect(() => {
-    if (current === "pending" || current.startsWith(`${role}:`)) return;
+    if (current === "pending" || allowed) return;
     const user = getCurrentUser();
     router.replace(getToken() && user ? getDashboardPath(user.role) : "/login");
-  }, [current, router, role]);
-  return current.startsWith(`${role}:`) ? current : null;
+  }, [current, router, allowed]);
+  return allowed ? current : null;
 }

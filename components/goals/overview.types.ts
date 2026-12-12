@@ -23,6 +23,7 @@ export interface OverviewGoal {
   approval: Approval | null;
   reportedProgress: number | null;
   verifiedProgress: number | null;
+  unverified?: boolean;
   canViewDetails: boolean;
 }
 

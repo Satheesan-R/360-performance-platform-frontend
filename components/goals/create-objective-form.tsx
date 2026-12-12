@@ -8,12 +8,13 @@ import styles from "./create-objective.module.css";
 interface Props {
   adapter: Adapter; mode?: Mode; initialPlanId?: string; refreshKey?: number; prototype?: boolean;
   onDone: (row: CreatedObjective) => void | Promise<void>;
+  onDoneLabel?: string; onViewCreated?: (row: CreatedObjective) => void | Promise<void>;
   onCancel: () => void | Promise<void>; onCheckObjectives?: () => void | Promise<void>;
 }
 interface Result { key: string; adapter: Adapter; data?: Options; error?: boolean }
 
 // Hosts MUST remount this form on authenticated identity or mode change.
-export default function CreateObjectiveForm({ adapter, mode = "assign", initialPlanId = "", refreshKey = 0, prototype = false, onDone, onCancel, onCheckObjectives }: Props) {
+export default function CreateObjectiveForm({ adapter, mode = "assign", initialPlanId = "", refreshKey = 0, prototype = false, onDone, onDoneLabel = "View Goal Details", onViewCreated, onCancel, onCheckObjectives }: Props) {
   const id = useId();
   const [fields, setFields] = useState(() => initialFields(mode, initialPlanId));
   const [result, setResult] = useState<Result | null>(null);
@@ -106,16 +107,16 @@ export default function CreateObjectiveForm({ adapter, mode = "assign", initialP
       }
     } finally { lock.current = false; if (mounted.current) setBusy(false); }
   }
-  async function navigate(done: boolean) {
+  async function navigate(done: boolean, details = false) {
     if (lock.current) return;
     if (!done && !unknown.current && dirty && !window.confirm("Discard unsaved Objective changes?")) return;
     lock.current = true; allowLeave.current = true; setLeaving(true); setMessage("");
     try {
-      if (done && receipt.current) await onDone(receipt.current);
+      if (done && receipt.current) await (details ? onViewCreated ?? onDone : onDone)(receipt.current);
       else await (unknown.current ? onCheckObjectives ?? onCancel : onCancel)();
     } catch {
       allowLeave.current = false;
-      if (mounted.current) setMessage(receipt.current ? "Objective was created. Refresh or navigation failed. Retry opening Objectives; it will not be created again." : "Unable to open Objectives. Please try again.");
+      if (mounted.current) setMessage(receipt.current ? `Objective was created. Refresh or navigation failed. Retry opening ${details || onDoneLabel === "View Goal Details" ? "Goal Details" : "My Goals"}; it will not be created again.` : "Unable to open Objectives. Please try again.");
     } finally { lock.current = false; if (mounted.current) setLeaving(false); }
   }
 
@@ -144,9 +145,9 @@ export default function CreateObjectiveForm({ adapter, mode = "assign", initialP
     {saved ? <section className={styles.card} aria-label="Objective creation receipt">
       <div role="status" className={styles.success}><h2>Objective created</h2><p>{saved.title}</p></div>
       <p>Draft · Not submitted · Own Key Results · Reported 0% · Verified unavailable</p>
-      <p>Add measurable Key Results in a later stage before submitting for approval.</p>
+      <p>Open Goal Details to add measurable Key Results before submitting for approval.</p>
       {message && <p role="alert" className={styles.error}>{message}</p>}
-      <div className={styles.actions}><button type="button" className={styles.primary} disabled={leaving} onClick={() => navigate(true)}>{leaving ? "Opening…" : "Back to Objectives"}</button></div>
+      <div className={styles.actions}>{onViewCreated && <button type="button" disabled={leaving} onClick={() => navigate(true, true)}>View Goal Details</button>}<button type="button" className={styles.primary} disabled={leaving} onClick={() => navigate(true)}>{leaving ? "Opening…" : onDoneLabel}</button></div>
     </section> : <form noValidate onSubmit={submit} aria-busy={busy}>
       {!current ? <p role="status">Loading eligible choices…</p> : current.error ? <p role="alert" className={styles.error}>Unable to load eligible choices. <button type="button" disabled={frozen} onClick={() => setRetry(value => value + 1)}>Retry choices</button></p> : !allowed ? <p role="alert">Creation is not permitted for this account and mode.</p> : null}
       <fieldset disabled={frozen || (!!options && !allowed)} className={styles.layout}>

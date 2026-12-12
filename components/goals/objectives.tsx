@@ -1,4 +1,5 @@
 "use client";
+import { verifiedLabel } from "./overview-utils";
 
 import { useEffect, useId, useState } from "react";
 import type { ObjectiveList, ObjectiveQuery, ObjectiveRow, ObjectivesAdapter } from "./objectives.types";
@@ -65,7 +66,7 @@ export default function Objectives({ adapter, query, onQueryChange, refreshKey =
         {data?.access.proposeGoal && <button type="button" disabled={!onPropose} title={!onPropose ? "Available in UI 05" : undefined} onClick={onPropose}>+ Propose Goal</button>}
       </div>
     </header>
-    {prototype && <p className={styles.note}>Interactive prototype · Shared sample data · Browser memory only · Full details in UI 06</p>}
+    {prototype && <p className={styles.note}>Interactive prototype · Shared sample data · Browser memory only · Goal Details and Key Result definitions available</p>}
     <section className={styles.metrics} aria-label="Objective summary counts">
       {metricNames.map(kind => <article className={`${styles.card} ${styles.metric}`} key={kind}><h2>{label(kind)} objectives</h2><strong>{!current ? "…" : formatCount(data?.summary[kind] ?? null)}</strong></article>)}
     </section>
@@ -108,8 +109,8 @@ export default function Objectives({ adapter, query, onQueryChange, refreshKey =
 
 function Pill({ value }: { value: string | null }) { return <span className={`${styles.pill} ${value ? styles[value] ?? "" : ""}`}>{label(value)}</span>; }
 
-function Progress({ value, title, verified = false }: { value: number | null; title: string; verified?: boolean }) {
-  const text = progressText(value);
+function Progress({ value, title, unverified, verified = false }: { value: number | null; title: string; unverified?: boolean; verified?: boolean }) {
+  const text = verifiedLabel(value, verified && unverified, progressText(value));
   return <div className={`${styles.progress} ${verified ? styles.verified : styles.reported} ${text === "Unavailable" ? styles.unavailable : ""}`}><span>{text}</span>
     {text !== "Unavailable" && <div className={styles.track} role="progressbar" aria-label={`${verified ? "Verified" : "Reported"} progress: ${title}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={value!} aria-valuetext={text}><span style={{ width: `${value}%` }} /></div>}
   </div>;
@@ -119,7 +120,7 @@ function ObjectiveRows({ row, open, controls, toggle, onView }: { row: Objective
   return <>
     <tr><th scope="row" className={styles.titleCell}><strong>{row.title}</strong><small>{row.planTitle ?? "Plan unavailable"}</small></th>
       <td>{label(row.scope)}</td><td>{row.ownerName ?? "Unavailable"}</td><td><Pill value={row.status} /></td><td><Pill value={row.approval} /></td>
-      <td><Progress value={row.reportedProgress} title={row.title} /></td><td><Progress value={row.verifiedProgress} title={row.title} verified /></td>
+      <td><Progress value={row.reportedProgress} title={row.title} /></td><td><Progress value={row.verifiedProgress} title={row.title} unverified={row.unverified} verified /></td>
       <td><button type="button" aria-expanded={open} aria-controls={controls} aria-label={`${open ? "Hide" : "View"} summary: ${row.title}`} onClick={toggle}>{open ? "Hide" : "View"} summary</button></td></tr>
     {open && <tr><td colSpan={8}><section id={controls} className={styles.detail} aria-label={`Objective summary: ${row.title}`}>
       <h3>Objective summary</h3><p>{row.description || "No description provided."}</p>

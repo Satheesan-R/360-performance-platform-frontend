@@ -13,6 +13,12 @@ export function formatProgress(value: number | null): string {
     : `${Number(value.toFixed(1))}%`;
 }
 
+// Only a trusted complete-history projection may mark a baseline as unverified.
+// Unknown history and unavailable values retain their existing representation.
+export function verifiedLabel(value: number | null, unverified: boolean | undefined, fallback: string): string {
+  return value === 0 && unverified === true ? "0% · Unverified" : fallback;
+}
+
 export function formatCount(value: number | null): string {
   return value === null || !Number.isSafeInteger(value) || value < 0
     ? "Unavailable"

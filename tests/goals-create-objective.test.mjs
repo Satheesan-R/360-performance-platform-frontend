@@ -285,8 +285,8 @@ test("saved receipt survives failed list/navigation and retry never calls create
   let writes = 0, opens = 0; const store = createPrototypePlanStore();
   const adapter = { ...store.objectiveCreateAdapter, create(input) { writes++; return store.objectiveCreateAdapter.create(input); } };
   const app = await ready(mount(props({ adapter, onDone() { if (++opens === 1) throw Error("refresh failed"); } })));
-  await app.submit(); app.render(); await app.button("Back to Objectives").props.onClick(); app.render(); assert.match(app.html(), /Objective was created. Refresh or navigation failed/);
-  await app.button("Back to Objectives").props.onClick(); app.render(); assert.equal(opens, 2); assert.equal(writes, 1); app.unmount();
+  await app.submit(); app.render(); await app.button("View Goal Details").props.onClick(); app.render(); assert.match(app.html(), /Objective was created. Refresh or navigation failed/);
+  await app.button("View Goal Details").props.onClick(); app.render(); assert.equal(opens, 2); assert.equal(writes, 1); app.unmount();
 });
 
 test("cancel confirms dirty values, protects links/unload and handles failed cancellation navigation", async () => {
@@ -306,4 +306,12 @@ test("unmounted option requests and pending writes never set component state", a
 test("receipt validation rejects wrong defaults, relationships, progress and identity", async () => {
   const row = await createPrototypePlanStore().objectiveCreateAdapter.create(assign); assert.equal(isDraftReceipt(row, assign), true);
   for (const patch of [{ status: "active" }, { approval: "pending" }, { aggregationMode: "children" }, { verifiedProgress: 0 }, { reportedProgress: null }, { parentId: null }, { ownerId: "other" }, { version: 2 }]) assert.equal(isDraftReceipt({ ...row, ...patch }, assign), false);
+});
+test("UI 08 reuses the saved receipt for personal refresh and optional detail navigation without recreating", async () => {
+  let writes = 0, personal = 0, details = 0; const store = createPrototypePlanStore();
+  const app = await ready(mount(props({ adapter: { ...store.objectiveCreateAdapter, create(input) { writes++; return store.objectiveCreateAdapter.create(input); } },
+    onDoneLabel: "Back to My Goals", onDone() { if (++personal === 1) throw Error("refresh failed"); }, onViewCreated() { details++; } })));
+  await app.submit(); app.render(); await app.button("Back to My Goals").props.onClick(); app.render(); assert.match(app.html(), /Objective was created. Refresh or navigation failed/);
+  await app.button("Back to My Goals").props.onClick(); app.render(); await app.button("View Goal Details").props.onClick();
+  assert.equal(writes, 1); assert.equal(personal, 2); assert.equal(details, 1); app.unmount();
 });

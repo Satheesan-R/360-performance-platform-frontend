@@ -14,7 +14,8 @@ function SessionObjectives({ initialQuery }: { initialQuery: ObjectiveQuery }) {
   const [query, setQuery] = useState<ObjectiveQuery>(initialQuery);
   const revision = usePrototypePlansRevision();
   return <Objectives adapter={prototypeObjectivesAdapter} query={query} onQueryChange={setQuery} refreshKey={revision} prototype
-    onCreate={() => router.push(`/hr/goals/objectives/create${query.planId === "all" ? "" : `?planId=${encodeURIComponent(query.planId)}`}`)} />;
+    onCreate={() => router.push(`/hr/goals/objectives/create${query.planId === "all" ? "" : `?planId=${encodeURIComponent(query.planId)}`}`)}
+    onView={id => router.push(`/hr/goals/objectives/${encodeURIComponent(id)}`)} />;
 }
 
 function QueryObjectives() {

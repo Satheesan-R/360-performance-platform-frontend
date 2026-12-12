@@ -1,2 +1,5 @@
-﻿import EmployeePlaceholder from "@/components/dashboard/employee-placeholder";
-export default function Page() { return <EmployeePlaceholder title="Goals" description="Track your performance goals and progress." />; }
+import type { Metadata } from "next";
+import MyGoalsPreview from "@/components/goals/my-goals-preview";
+
+export const metadata: Metadata = { title: "My Goals | 360 Performance" };
+export default function Page() { return <MyGoalsPreview />; }

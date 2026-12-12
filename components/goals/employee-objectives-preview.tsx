@@ -14,7 +14,8 @@ function EmployeeObjectives({ initialQuery }: { initialQuery: ObjectiveQuery }) 
   const [query, setQuery] = useState<ObjectiveQuery>(initialQuery);
   const revision = usePrototypePlansRevision();
   return <Objectives adapter={prototypeObjectivesAdapter} query={query} onQueryChange={setQuery} refreshKey={revision} prototype
-    onPropose={() => router.push("/employee/goals/propose")} />;
+    onPropose={() => router.push("/employee/goals/propose")}
+    onView={id => router.push(`/employee/goals/objectives/${encodeURIComponent(id)}`)} />;
 }
 function QueryObjectives() {
   const params = useSearchParams();
