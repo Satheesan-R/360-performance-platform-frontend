@@ -156,7 +156,7 @@ function Editor({ template, frameworks, types, departments, onSaved, onCancel, o
     </fieldset><p className="mt-4 text-xs text-slate-500">Changing the framework clears selected criteria and employment types; section titles and questions remain.</p></section>
     {!frameworks.some((item) => item.status !== "archived") && !template && <p className="mt-4 text-sm text-slate-600">Create a draft or active framework in <Link className="text-blue-600 underline" href="/hr/performance-framework">Framework Overview</Link> first.</p>}
     {coreCompetencies.length > 0 && <section className="mb-5 rounded-xl border border-slate-200 p-4">
-      <h3 className="font-semibold">Core Competencies</h3>
+      <h3 className="font-semibold">{frozen ? template?.sections.find((section) => section.core)?.title ?? "Core (General) Performance" : "Core (General) Performance"}</h3>
       <p className="mt-1 text-sm text-slate-600">Required section · {framework?.coreWeight}% of the score</p>
       <ul className="mt-2 list-inside list-disc text-sm">
         {coreCompetencies.map((item) => <li key={item._id}>{item.name}</li>)}

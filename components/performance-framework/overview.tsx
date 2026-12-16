@@ -370,10 +370,10 @@ export function FrameworkForm({
       <h2 className="mb-5 text-lg font-bold">
         {framework ? "Edit framework" : "Create framework"}
       </h2>
-      {framework?.status === "draft" && framework.coreWeight === undefined && (
+      {framework?.status === "draft" && framework.competencies.filter((item) => item.core).length < 10 && (
         <label className="mb-4 flex items-center gap-2 text-sm">
           <input type="checkbox" checked={enableCore} onChange={(event) => setEnableCore(event.target.checked)} />
-          Enable Core Competencies for this framework
+          Apply the ten Core (General) Performance areas
         </label>
       )}
       {configureCore && (
