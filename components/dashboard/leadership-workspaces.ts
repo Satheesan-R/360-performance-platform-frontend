@@ -17,6 +17,7 @@ export const leadershipWorkspaces = {
         ],
       },
       goals: {
+        
         title: "Team Goals",
         short: "GL",
         description: "Turn department priorities into measurable team objectives.",
@@ -28,6 +29,7 @@ export const leadershipWorkspaces = {
         ],
       },
       development: {
+        
         title: "Development Planning",
         short: "DP",
         description: "Prepare growth conversations and agree on follow-up actions.",
@@ -69,7 +71,7 @@ export const leadershipWorkspaces = {
         ],
       },
       coaching: {
-        title: "Coaching Feedback",
+        title: "Feedback & Comments",
         short: "CF",
         description: "Prepare feedback that gives engineers a clear next step.",
         availability: "Coaching records will appear here when the feedback workflow is connected.",

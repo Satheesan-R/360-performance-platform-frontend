@@ -9,30 +9,27 @@ export default function Hero() {
       <div className={styles.heroGrid}>
         <div className={styles.heroCopy}>
           <span className={styles.heroBadge}>
-            Configurable performance management SaaS
+            360° performance management
           </span>
           <h1 id="hero-title">
-            Your review process.
-            <br />
-            Your rules. <span>No code.</span>
+            <span>All-in-One</span> Employee Performance Platform
           </h1>
           <p className={styles.heroDescription}>
-            Design your own review workflows, scoring models and governance,
-            then run fair, traceable 360° evaluations for interns, probationers
-            and permanent staff.
+            Build review workflows, run 360° evaluations, and track employee
+            development in one place.
           </p>
           <div className={styles.heroActions}>
             <a
               href="/login"
               className={styles.heroPrimary}
             >
-              Request login
+              Get Started
             </a>
             <a
               href="#platform"
               className={styles.heroSecondary}
             >
-              See how it works <span aria-hidden="true">↗</span>
+              See How It Works
             </a>
           </div>
         </div>

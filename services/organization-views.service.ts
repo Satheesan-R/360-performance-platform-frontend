@@ -8,6 +8,8 @@ import type {
   DepartmentTree,
   DirectoryList,
   DirectoryPerson,
+  NamedReference,
+  PersonReference,
   StructureValues,
   TeamList,
   TeamRecord,
@@ -25,6 +27,18 @@ function config(signal?: AbortSignal) {
   return { headers: { Authorization: `Bearer ${token}` }, signal };
 }
 const id = encodeURIComponent;
+
+export async function getEmployeeTeam(signal?: AbortSignal) {
+  const { data } = await api.get<{
+    self: { _id: string; managerId: PersonReference } | null;
+    team: { _id: string; name: string; departmentId: NamedReference } | null;
+    members: DirectoryPerson[];
+    techLead?: DirectoryPerson | null;
+    departmentManager?: DirectoryPerson | null;
+  }>("/teams/mine", config(signal));
+  return data;
+}
+
 function params(filters: ViewFilters) {
   return {
     ...filters,
@@ -102,13 +116,20 @@ export async function getTeam(idValue: string, signal?: AbortSignal) {
   ).data.team;
 }
 
-export async function getTeamSummary(signal?: AbortSignal) {
-  const [active, inactive] = await Promise.all([
-    getTeams({ status: "active", limit: 1 }, undefined, signal),
-    getTeams({ status: "inactive", limit: 1 }, undefined, signal),
+export async function getManagedTeams(signal?: AbortSignal) {
+  const { data } = await api.get<{ teams: ManagedTeam[] }>("/teams/managed", config(signal));
+  return data.teams;
+}
+
+export async function getTeamSummary(departmentId?: string, signal?: AbortSignal) {
+  const [all, active, inactive] = await Promise.all([
+    getTeams({ limit: 1 }, departmentId, signal),
+    getTeams({ status: "active", limit: 1 }, departmentId, signal),
+    getTeams({ status: "inactive", limit: 1 }, departmentId, signal),
   ]);
+
   return {
-    total: active.pagination.total + inactive.pagination.total,
+    total: all.pagination.total,
     active: active.pagination.total,
     inactive: inactive.pagination.total,
   };
@@ -137,6 +158,11 @@ export async function getDepartmentTree(idValue: string, signal?: AbortSignal) {
       config(signal),
     )
   ).data;
+}
+
+export async function getManagedDepartments(signal?: AbortSignal) {
+  const { data } = await api.get<{ departments: DepartmentTree[] }>("/departments/managed", config(signal));
+  return data.departments;
 }
 
 export async function getDepartmentMembers(idValue: string, signal?: AbortSignal) {

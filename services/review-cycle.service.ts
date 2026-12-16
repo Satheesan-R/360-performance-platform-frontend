@@ -1,28 +1,6 @@
 import api from "@/lib/api";
 import { getToken } from "@/lib/auth";
-import type { CycleInput, CycleList, ReviewCycle } from "@/types/review-cycle";
-import type { ReviewerRole } from "@/types/review-cycle";
-
-export interface CycleResult {
-  _id: string;
-  __v: number;
-  employeeId: { firstName: string; lastName: string; employeeNumber: string };
-  finalScore?: number;
-  tasks: { _id: string; reviewerEmployeeId: string; role: ReviewerRole; status: string; score?: number; answers?: { comments: string; questions: { answer: string }[] }[] }[];
-  reassignmentHistory?: { _id: string; reason: string; changedAt: string }[];
-}
-
-export async function reassignCycleTask(cycleId: string, reviewId: string, taskId: string, values: { reviewerEmployeeId: string; reason: string; version: number }) {
-  const path = `/review-cycles/${encodeURIComponent(cycleId)}/results/${encodeURIComponent(reviewId)}/${encodeURIComponent(taskId)}`;
-  await api.patch(path, values, config());
-}
-
-export async function getCycleResults(cycleId: string, page: number, signal: AbortSignal) {
-  const path = `/review-cycles/${encodeURIComponent(cycleId)}/results`;
-  return (await api.get<{ reviews: CycleResult[]; pagination: { page: number; totalPages: number } }>(
-    path, { ...config(signal), params: { page } },
-  )).data;
-}
+import type { AssignedReview, AssignedReviewList, CycleInput, CycleList, ReviewCycle, ReviewCycleResults, ReviewResponse, ReviewSectionResponse } from "@/types/review-cycle";
 function config(signal?: AbortSignal) {
   const token = getToken();
   if (!token) throw new Error("Your session has expired. Please log in again.");
@@ -43,4 +21,36 @@ export async function saveReviewCycle(values: CycleInput, cycle?: ReviewCycle) {
     ? await api.patch<{ cycle: ReviewCycle }>(`/review-cycles/${encodeURIComponent(cycle._id)}`, { ...values, version: cycle.__v }, config())
     : await api.post<{ cycle: ReviewCycle }>("/review-cycles", values, config());
   return response.data.cycle;
+}
+
+export async function publishReviewCycle(cycle: ReviewCycle) {
+  return (await api.post<{ cycle: ReviewCycle }>(`/review-cycles/${encodeURIComponent(cycle._id)}/publish`, { version: cycle.__v ?? 0 }, config())).data.cycle;
+}
+
+export async function getAssignedReviewCycles(page: number, signal?: AbortSignal) {
+  return (await api.get<AssignedReviewList>("/review-cycles/assigned", { ...config(signal), params: { page, limit: 20 } })).data;
+}
+
+export async function getAssignedReview(id: string, signal?: AbortSignal) {
+  return (await api.get<{ review: AssignedReview }>(`/review-cycles/assigned/${encodeURIComponent(id)}`, config(signal))).data.review;
+}
+
+function responsePath(cycleId: string, participantId: string) {
+  return `/review-cycles/assigned/${encodeURIComponent(cycleId)}/participants/${encodeURIComponent(participantId)}/response`;
+}
+
+export async function getAssignedReviewResponse(cycleId: string, participantId: string, signal?: AbortSignal) {
+  return (await api.get<{ response: ReviewResponse }>(responsePath(cycleId, participantId), config(signal))).data.response;
+}
+
+export async function saveAssignedReviewResponse(
+  cycleId: string,
+  participantId: string,
+  values: { version: number | null; submit: boolean; sections: ReviewSectionResponse[] },
+) {
+  return (await api.put<{ response: ReviewResponse }>(responsePath(cycleId, participantId), values, config())).data.response;
+}
+
+export async function getReviewCycleResults(id: string, signal?: AbortSignal) {
+  return (await api.get<{ results: ReviewCycleResults }>(`/review-cycles/${encodeURIComponent(id)}/results`, config(signal))).data.results;
 }

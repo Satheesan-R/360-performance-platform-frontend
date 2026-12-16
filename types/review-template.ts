@@ -23,12 +23,13 @@ export interface TemplateSection {
   evidenceRequired: boolean;
 }
 export type ReviewType = "annual" | "probation" | "internship";
+export type TemplateTargetRole = "employee" | "tech_lead" | "department_manager";
 export type TemplateApprovalStatus = "not_submitted" | "pending" | "approved" | "rejected";
 export interface TemplateDepartment { _id: string; name: string; code?: string; status?: string }
 export interface TemplateInput {
   reviewType?: ReviewType | null;
   departmentIds?: string[];
-  targetRole?: "department_manager" | "all_employees" | null;
+  targetRole?: TemplateTargetRole | null;
   name: string;
   description: string;
   frameworkId: string;
@@ -38,7 +39,7 @@ export interface TemplateInput {
   status: FrameworkStatus;
 }
 export interface TemplateFramework {
-  coreWeight?: number;
+  applicableJobRoles?: string[];
   enabledReviewers?: import("./review-cycle").ReviewerRole[];
   name: string;
   status?: FrameworkStatus;
@@ -84,7 +85,7 @@ export interface TemplatePreview {
   approvalStatus?: TemplateApprovalStatus;
   reviewType?: ReviewType | null;
   departmentIds?: string[];
-  targetRole?: "department_manager" | "all_employees" | null;
+  targetRole?: TemplateTargetRole | null;
   templateId: string;
   name: string;
   description: string;

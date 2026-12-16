@@ -1,17 +1,11 @@
 import type { ReactNode } from "react";
 import WorkspaceShell from "@/components/layout/workspace-shell";
 import { leadershipWorkspaces, type LeadershipRole } from "./leadership-workspaces";
+import { managerNavigation } from "./manager-navigation";
+import { techLeadNavigation } from "./tech-lead-navigation";
 
 export default function LeadershipLayout({ children, role }: { children: ReactNode; role: LeadershipRole }) {
   const workspace = leadershipWorkspaces[role];
-  const navigation = [
-    { label: "Dashboard", href: `${workspace.base}/dashboard`, short: "DB" },
-    ...Object.entries(workspace.areas).map(([slug, area]) => ({
-      label: area.title,
-      href: `${workspace.base}/${slug}`,
-      short: area.short,
-    })),
-  ];
 
   return (
     <WorkspaceShell
@@ -19,7 +13,8 @@ export default function LeadershipLayout({ children, role }: { children: ReactNo
       title={`${workspace.title} workspace`}
       description={role === "department_manager" ? "Department performance and development" : "Technical performance and coaching"}
       initials={workspace.initials}
-      navigation={navigation}
+      navigation={role === "department_manager" ? managerNavigation : techLeadNavigation}
+      brand={role === "department_manager" ? "360 Performance Platform" : undefined}
     >
       {children}
     </WorkspaceShell>

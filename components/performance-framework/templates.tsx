@@ -294,7 +294,9 @@ export default function ReviewTemplatesPage() {
     try {
       const activating = pending.status === "active";
       const updated = await saveReviewTemplate(
-        activating ? { status: "active", ...(!pending.item.targetRole ? { targetRole: "department_manager" } : {}) } : { status: pending.status },
+        activating && !pending.item.targetRole
+          ? { status: "active", targetRole: "department_manager" }
+          : { status: pending.status },
         pending.item._id,
       );
       if (activating) {

@@ -34,6 +34,29 @@ test("create unwraps the saved draft without adding publication fields", async (
   } });
   assert.equal(await client.saveReviewCycle(input), cycle);
 });
+
+test("assigned review responses use authenticated, versioned requests scoped to the participant", async () => {
+  const saved = { sections: [], version: 1, submittedAt: "2026-11-23T10:00:00.000Z" };
+  const input = { sections: [], version: 0, submit: true };
+  const signal = new AbortController().signal;
+  const endpoint = "/review-cycles/assigned/cycle%2Fid/participants/employee%2Fid/response";
+  const client = service({
+    get: async (path, config) => {
+      assert.equal(path, endpoint);
+      assert.equal(config.signal, signal);
+      assert.equal(config.headers.Authorization, "Bearer token");
+      return { data: { response: saved } };
+    },
+    put: async (path, body, config) => {
+      assert.equal(path, endpoint);
+      assert.equal(body, input);
+      assert.equal(config.headers.Authorization, "Bearer token");
+      return { data: { response: saved } };
+    },
+  });
+  assert.equal(await client.getAssignedReviewResponse("cycle/id", "employee/id", signal), saved);
+  assert.equal(await client.saveAssignedReviewResponse("cycle/id", "employee/id", input), saved);
+});
 test("missing session blocks cycle requests", async () => {
   const client = service({ get: () => assert.fail("must not request") }, null);
   await assert.rejects(client.getReviewCycle("cycle"), /session has expired/);
@@ -59,12 +82,26 @@ const helperContext = { exports: {} };
 vm.runInNewContext(ts.transpileModule(fs.readFileSync(new URL("../lib/reviewer-assignments.ts", import.meta.url), "utf8"), {
   compilerOptions: { module: ts.ModuleKind.CommonJS },
 }).outputText, helperContext);
-const { eligibleReviewers, assignmentConflict } = helperContext.exports;
+const { eligibleReviewers, assignmentConflict, participantsWithoutReviewers } = helperContext.exports;
+
+test("publication checks reviewer coverage for every participant", () => {
+  const participants = ["roshi", "dev"];
+  const assignments = [
+    { employeeId: "roshi", reviewerEmployeeId: "roshi", role: "self" },
+    { employeeId: "roshi", reviewerEmployeeId: "dev", role: "peer" },
+  ];
+
+  assert.deepEqual(Array.from(participantsWithoutReviewers(participants)), participants);
+  assert.deepEqual(Array.from(participantsWithoutReviewers(participants, assignments)), ["dev"]);
+  assert.deepEqual(Array.from(participantsWithoutReviewers(participants, [
+    ...assignments, { employeeId: "dev", reviewerEmployeeId: "dev", role: "self" },
+  ])), []);
+});
 
 test("reviewer options follow enabled role eligibility without limiting reviewers to participants", () => {
   const employee = (_id, role, status = "active") => ({ _id, user: { role, status } });
   const participant = { ...employee("person", "department_manager"), managerId: { _id: "manager" } };
-  const employees = [participant, employee("peer", "department_manager"), employee("lead", "tech_lead"), employee("manager", "admin"), employee("disabled", "department_manager", "disabled")];
+  const employees = [participant, employee("peer", "employee"), employee("other-manager", "department_manager"), employee("lead", "tech_lead"), employee("manager", "admin"), employee("disabled", "employee", "disabled")];
   const ids = role => Array.from(eligibleReviewers(participant, role, employees), employee => employee._id);
   assert.deepEqual(ids("self"), ["person"]);
   assert.deepEqual(ids("peer"), ["peer", "lead", "manager"]);
@@ -75,7 +112,19 @@ test("reviewer options follow enabled role eligibility without limiting reviewer
   assert.equal(eligibleReviewers({ ...participant, managerId: "manager" }, "manager", employees)[0]._id, "manager");
 });
 
-test("each role has one slot and a reviewer may fill more than one role", () => {
+test("reviewer options list people in the participant's department first", () => {
+  const participant = { _id: "person", departmentId: { _id: "engineering" }, user: { role: "employee", status: "active" } };
+  const leads = [
+    { _id: "other-lead", departmentId: "product", user: { role: "tech_lead", status: "active" } },
+    { _id: "engineering-lead", departmentId: "engineering", user: { role: "tech_lead", status: "active" } },
+  ];
+
+  assert.deepEqual(Array.from(eligibleReviewers(participant, "tech_lead", leads), employee => employee._id), [
+    "engineering-lead", "other-lead",
+  ]);
+});
+
+test("duplicate reviewers and single-role slots are blocked while distinct peers are allowed", () => {
   const peer = { employeeId: "person", reviewerEmployeeId: "peer", role: "peer" };
   assert.equal(assignmentConflict([peer], peer), true);
   assert.equal(assignmentConflict([peer], { ...peer, role: "manager" }), false);

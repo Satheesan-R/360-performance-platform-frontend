@@ -131,10 +131,10 @@ export default function SettingsWorkspace({ role }: { role: SettingsRole }) {
   }
 
   const modules = [
-    { title: "Rating scales & weightages", description: "Define rating scales and the balance between technical and behavioral performance.", href: "/hr/performance-framework/scoring", label: "View scoring", icon: "chart", upcoming: true },
-    { title: "Competencies & KPIs", description: "Manage the criteria used to evaluate skills, delivery and individual impact.", href: "/hr/performance-framework/competencies", label: "Manage criteria", icon: "people", upcoming: false },
-    { title: "Normalization", description: "Team thresholds, fallback pools and score alignment belong in this module.", href: "/hr/normalisation", label: "View normalization", icon: "workflow", upcoming: true },
-    { title: "Promotion & development", description: "Configure eligibility rules and review recommendations. Interns are excluded from promotion eligibility.", href: "/hr/promotion-development", label: "View promotions", icon: "chart", upcoming: true },
+    { title: "Rating scales & weightages", description: "Define rating scales and the balance between technical and behavioral performance.", href: "/hr/performance-framework/scoring", label: "View scoring", icon: "chart" },
+    { title: "Competencies & KPIs", description: "Manage the criteria used to evaluate skills, delivery and individual impact.", href: "/hr/performance-framework/competencies", label: "Manage criteria", icon: "people" },
+    { title: "Normalization", description: "Team thresholds, fallback pools and score alignment belong in this module.", href: "/hr/normalisation", label: "View normalization", icon: "workflow" },
+    { title: "Promotion & development", description: "Configure eligibility rules and review recommendations. Interns are excluded from promotion eligibility.", href: "/hr/promotion-development", label: "View promotions", icon: "chart" },
   ];
 
   return <main className="mx-auto max-w-7xl pb-4">
@@ -202,7 +202,7 @@ export default function SettingsWorkspace({ role }: { role: SettingsRole }) {
           </>}
 
           {section === "performance" && <Panel title="Performance configuration" description="Find the controls for how performance is measured, aligned and developed.">
-            <div className="grid gap-4 sm:grid-cols-2">{modules.map((item) => <article key={item.href} className="flex flex-col rounded-xl border border-slate-200 p-5"><div className="mb-4 flex items-center justify-between gap-2"><span className="rounded-xl bg-blue-50 p-2.5 text-blue-600"><Icon name={item.icon} /></span>{item.upcoming && <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-500">Module coming soon</span>}</div><h3 className="text-sm font-bold text-slate-900">{item.title}</h3><p className="mt-2 flex-1 text-sm leading-6 text-slate-500">{item.description}</p>{role === "hr" ? <Link href={item.href} className="mt-5 inline-flex items-center gap-2 self-start rounded text-sm font-semibold text-blue-600 hover:text-blue-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600">{item.label}<Icon name="arrow" className="h-4 w-4" /></Link> : <p className="mt-5 text-xs font-medium text-slate-400">Managed in the HR workspace</p>}</article>)}</div>
+            <div className="grid gap-4 sm:grid-cols-2">{modules.map((item) => <article key={item.href} className="flex flex-col rounded-xl border border-slate-200 p-5"><div className="mb-4 flex items-center justify-between gap-2"><span className="rounded-xl bg-blue-50 p-2.5 text-blue-600"><Icon name={item.icon} /></span></div><h3 className="text-sm font-bold text-slate-900">{item.title}</h3><p className="mt-2 flex-1 text-sm leading-6 text-slate-500">{item.description}</p>{role === "hr" ? <Link href={item.href} className="mt-5 inline-flex items-center gap-2 self-start rounded text-sm font-semibold text-blue-600 hover:text-blue-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600">{item.label}<Icon name="arrow" className="h-4 w-4" /></Link> : <p className="mt-5 text-xs font-medium text-slate-400">Managed in the HR workspace</p>}</article>)}</div>
             <div className="mt-6 flex items-start gap-3 rounded-xl bg-slate-50 p-4"><Icon name="shield" className="mt-0.5 h-5 w-5 shrink-0 text-slate-500" /><p className="text-sm leading-6 text-slate-600">Audit records are immutable. Performance changes must retain their original values, who changed them and the reason for the change.</p></div>
           </Panel>}
         </div>
