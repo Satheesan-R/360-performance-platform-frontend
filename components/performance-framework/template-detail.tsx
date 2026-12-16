@@ -33,7 +33,7 @@ export default function TemplateDetail({
             ["Description", item.description || "No description"],
             ["Status", item.status],
             ["Review type", item.reviewType ?? "Not configured"],
-            ["Target role", item.targetRole === "department_manager" ? "Department Manager" : "Not configured"],
+            ["Target role", item.targetRole === "all_employees" ? "All eligible employees" : item.targetRole === "department_manager" ? "Department Managers" : "Not configured"],
             ["Departments", item.departmentIds?.join(", ") || "No department restriction"],
             ["Employment types", item.employmentTypeIds.join(", ") || "Inherit from framework"],
             ["Evidence required", item.evidenceRequired ? "Yes" : "No"],

@@ -33,7 +33,8 @@ test("HR targeting defaults and write fields follow the template API", () => {
   assert.equal(values.targetRole, "department_manager");
   assert.deepEqual(plain(values.departmentIds), [ids.type]);
   assert.throws(() => templateInput({ ...createDraft(), reviewType: "monthly" }), /Choose annual/);
-  assert.throws(() => templateInput({ ...createDraft(), targetRole: "tech_lead" }), /Department Managers only/);
+  assert.equal(templateInput({ ...createDraft(), targetRole: "all_employees" }).targetRole, "all_employees");
+  assert.throws(() => templateInput({ ...createDraft(), targetRole: "tech_lead" }), /supported template audience/);
   assert.throws(() => templateInput({ ...createDraft(), departmentIds: [ids.type, ids.type] }), /unique references/);
 });
 

@@ -158,7 +158,7 @@ export function TemplatePreviewContent({
         </div>
         <div>
           <dt className="text-slate-500">Target role</dt>
-          <dd>{preview.targetRole === "department_manager" ? "Department Manager" : "Not configured"}</dd>
+          <dd>{preview.targetRole === "all_employees" ? "All eligible employees" : preview.targetRole === "department_manager" ? "Department Managers" : "Not configured"}</dd>
         </div>
         <div>
           <dt className="text-slate-500">Departments</dt>

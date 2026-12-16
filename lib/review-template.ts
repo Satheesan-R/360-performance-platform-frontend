@@ -85,8 +85,8 @@ export function templateInput(
   const targetRole = draft.targetRole ?? (existing ? undefined : "department_manager");
   if (reviewType && !["annual", "probation", "internship"].includes(reviewType))
     throw new Error("Choose annual, probation, or internship.");
-  if (targetRole && targetRole !== "department_manager")
-    throw new Error("This template can target Department Managers only.");
+  if (targetRole && targetRole !== "department_manager" && targetRole !== "all_employees")
+    throw new Error("Choose a supported template audience.");
   const seen = {
     competencies: new Set<string>(),
     kpis: new Set<string>(),

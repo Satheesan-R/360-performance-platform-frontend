@@ -28,7 +28,7 @@ export interface TemplateDepartment { _id: string; name: string; code?: string; 
 export interface TemplateInput {
   reviewType?: ReviewType | null;
   departmentIds?: string[];
-  targetRole?: "department_manager" | null;
+  targetRole?: "department_manager" | "all_employees" | null;
   name: string;
   description: string;
   frameworkId: string;
@@ -83,7 +83,7 @@ export interface TemplatePreview {
   approvalStatus?: TemplateApprovalStatus;
   reviewType?: ReviewType | null;
   departmentIds?: string[];
-  targetRole?: "department_manager" | null;
+  targetRole?: "department_manager" | "all_employees" | null;
   templateId: string;
   name: string;
   description: string;

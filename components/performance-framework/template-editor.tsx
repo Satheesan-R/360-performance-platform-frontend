@@ -74,10 +74,11 @@ function Editor({ template, frameworks, types, departments, onSaved, onCancel, o
         <select
           className={inputClass}
           value={draft.targetRole ?? ""}
-          onChange={() => change({ ...draft, targetRole: "department_manager" })}
+          onChange={(event) => change({ ...draft, targetRole: event.target.value as TemplateDraft["targetRole"] })}
         >
           {!draft.targetRole && <option value="" disabled>Not configured</option>}
-          <option value="department_manager">Department Manager</option>
+          <option value="department_manager">Department Managers</option>
+          <option value="all_employees">All eligible employees</option>
         </select>
       </Field>
       <fieldset className="space-y-3 rounded-xl border border-slate-200 p-4 sm:col-span-2">
