@@ -192,7 +192,7 @@ export default function ReviewCycles() {
       {conflict && <p role="alert">The draft or template has changed. Reload before saving again. Reload discards your changes.</p>}
       <fieldset disabled={busy || conflict || readOnly || !ready} className="space-y-5 disabled:opacity-60">
         <label className="block">Cycle name<input required maxLength={200} className={field} value={values.name} onChange={e => setValues({ ...values, name: e.target.value })} /></label>
-        <label className="block">Approved template<select required className={field} value={values.templateId} onChange={e => setValues({ ...values, templateId: e.target.value, departmentIds: [], employeeIds: [], reviewerAssignments: [] })}>
+        <label className="block">Approved template<select required disabled={!!cycle} className={field} value={values.templateId} onChange={e => setValues({ ...values, templateId: e.target.value, departmentIds: [], employeeIds: [], reviewerAssignments: [] })}>
           <option value="">Select a template</option>
           {!template && values.templateId && <option value={values.templateId}>Previously selected template (unavailable)</option>}
           {templates.map(t => <option key={t._id} value={t._id}>{t.name}{t.targetRole ? ` · ${templateTargetRoleLabels[t.targetRole]}` : ""}</option>)}
@@ -214,6 +214,12 @@ export default function ReviewCycles() {
           error={roleError} onRetry={() => setRoleRetry(value => value + 1)}
           assignments={values.reviewerAssignments ?? []} onChange={reviewerAssignments => setValues(value => ({ ...value, reviewerAssignments }))} />
         <button type="submit" className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white disabled:opacity-50" disabled={!template}>{busy ? "Saving..." : "Save draft"}</button>
+        {cycle && !confirmPublication && <button type="button" className={button} disabled={!template} onClick={() => setConfirmPublication(true)}>Review and publish</button>}
+        {cycle && confirmPublication && <div className="space-y-2 rounded-lg border p-4">
+          <p>Publish reviews for {values.employeeIds.length} selected participants? The current draft will be saved before creating their reviewer tasks.</p>
+          <button type="button" className={button} onClick={() => void publish()}>Confirm publication</button>
+          <button type="button" className={button} onClick={() => setConfirmPublication(false)}>Cancel</button>
+        </div>}
       </fieldset>
       <div className="flex flex-wrap gap-3">{cycle && <button type="button" className={button} disabled={busy} onClick={() => { void open(cycle._id); setRefresh(x => x + 1); }}>Reload saved draft (discard changes)</button>}
         {!cycle && conflict && <button type="button" className={button} disabled={busy} onClick={() => { setConflict(false); setRefresh(x => x + 1); }}>Reload options</button>}

@@ -165,7 +165,7 @@ function CriteriaPanel({
               </button>
             </div>
           </div>
-          <CriteriaScoringCards scoring={data.scoring} />
+          <CriteriaScoringCards scoring={data.scoring} coreWeight={data.framework.coreWeight} />
           <p className="mb-5 rounded-xl bg-blue-50 p-4 text-sm leading-6 text-blue-800">
             {readonly
               ? "Archived frameworks are read-only. Move this framework to draft to edit its criteria."

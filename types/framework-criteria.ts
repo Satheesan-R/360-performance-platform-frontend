@@ -8,6 +8,7 @@ export interface CriterionBase {
   status: CriteriaStatus;
 }
 export interface Competency extends CriterionBase {
+  core?: boolean;
   category: "technical" | "behavioral";
 }
 export interface Kpi extends CriterionBase {
@@ -16,7 +17,7 @@ export interface Kpi extends CriterionBase {
   targetPeriod?: string;
 }
 export type Criterion = Competency | Kpi;
-export type CompetencyInput = Omit<Competency, "_id">;
+export type CompetencyInput = Omit<Competency, "_id" | "core">;
 export type KpiInput = Omit<Kpi, "_id">;
 export interface CriteriaScoring {
   competencyCount: number;

@@ -12,6 +12,10 @@ export async function getReviewCycles(page: number, signal?: AbortSignal) {
 export async function getReviewCycle(id: string) {
   return (await api.get<{ cycle: ReviewCycle }>(`/review-cycles/${encodeURIComponent(id)}`, config())).data.cycle;
 }
+export async function publishReviewCycle(cycle: ReviewCycle) {
+  const path = `/review-cycles/${encodeURIComponent(cycle._id)}/publish`;
+  return (await api.post<{ cycle: ReviewCycle }>(path, { version: cycle.__v }, config())).data.cycle;
+}
 export async function saveReviewCycle(values: CycleInput, cycle?: ReviewCycle) {
   const response = cycle
     ? await api.patch<{ cycle: ReviewCycle }>(`/review-cycles/${encodeURIComponent(cycle._id)}`, { ...values, version: cycle.__v }, config())

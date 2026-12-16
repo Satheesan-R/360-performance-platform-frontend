@@ -11,6 +11,7 @@ export interface TemplateQuestion {
   required: boolean;
 }
 export interface TemplateSection {
+  core?: boolean;
   _id?: string;
   title: string;
   competencyIds: string[];
@@ -45,6 +46,7 @@ export interface TemplateFramework {
   competencies: Competency[];
   kpis: Kpi[];
   applicableEmploymentTypeIds: (string | FrameworkEmploymentType)[];
+  applicableJobRoles?: string[];
   ratingScale: RatingScale | null;
 }
 export interface ReviewTemplate extends TemplateInput {

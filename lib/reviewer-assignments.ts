@@ -26,8 +26,7 @@ export function eligibleReviewers(participant: Employee | undefined, role: Revie
     Number(reviewerDepartmentId(b) === departmentId) - Number(reviewerDepartmentId(a) === departmentId));
 }
 export function assignmentConflict(assignments: ReviewerAssignment[], next: ReviewerAssignment) {
-  return assignments.some(item => item.employeeId === next.employeeId &&
-    (item.reviewerEmployeeId === next.reviewerEmployeeId || (next.role !== "peer" && item.role === next.role)));
+  return assignments.some(item => item.employeeId === next.employeeId && item.role === next.role);
 }
 
 export function participantsWithoutReviewers(participantIds: string[], assignments: ReviewerAssignment[] = []) {

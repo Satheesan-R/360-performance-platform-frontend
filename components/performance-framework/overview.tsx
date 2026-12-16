@@ -296,6 +296,11 @@ export function FrameworkForm({
   const [rolesText, setRolesText] = useState(
     draft.applicableJobRoles.join("\n"),
   );
+  const [enableCore, setEnableCore] = useState(false);
+  const [coreWeight, setCoreWeight] = useState(String(framework?.coreWeight ?? 50));
+  const configureCore = !framework || framework.coreWeight !== undefined || enableCore;
+  const [groupWeights, setGroupWeights] = useState(framework?.departmentalWeights ?? { technical: 35, behavioral: 35, kpi: 30 });
+  const [configureGroups, setConfigureGroups] = useState(!!framework?.departmentalWeights);
   const [saving, setSaving] = useState(false);
   const [conflict, setConflict] = useState(false);
   const [error, setError] = useState("");
@@ -331,6 +336,10 @@ export function FrameworkForm({
       setError("Select no more than 100 employment types.");
       return;
     }
+    if (configureCore && configureGroups && Math.abs(Object.values(groupWeights).reduce((sum, weight) => sum + weight, 0) - 100) >= 0.000001) {
+      setError("Technical, Behavioral, and KPI weights must total 100%.");
+      return;
+    }
     setSaving(true);
     setError("");
     try {
@@ -339,6 +348,9 @@ export function FrameworkForm({
         name: draft.name.trim(),
         description: draft.description.trim(),
         applicableJobRoles: roles,
+        ...(configureCore ? { coreWeight: Number(coreWeight) } : {}),
+        ...(configureCore && configureGroups ? { departmentalWeights: groupWeights } : {}),
+        ...(enableCore ? { enableCoreCompetencies: true } : {}),
       };
       // Preserve previously assigned inactive types during edits unless the selection changes.
       if (
@@ -365,6 +377,32 @@ export function FrameworkForm({
       <h2 className="mb-5 text-lg font-bold">
         {framework ? "Edit framework" : "Create framework"}
       </h2>
+      {framework?.status === "draft" && framework.competencies.filter((item) => item.core).length < 10 && (
+        <label className="mb-4 flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={enableCore} onChange={(event) => setEnableCore(event.target.checked)} />
+          Apply the ten Core (General) Performance areas
+        </label>
+      )}
+      {configureCore && (
+        <label className="mb-4 block text-sm">
+          <span className="font-medium">Core competency weight (%)</span>
+          <input className="mx-2 rounded-lg border border-slate-300 p-2" type="number" min="0" max="100" step="any" required value={coreWeight} onChange={(event) => setCoreWeight(event.target.value)} />
+          <span>Departmental weight {100 - Number(coreWeight)}%</span>
+        </label>
+      )}
+      {configureCore && <fieldset className="mb-4 space-y-3">
+        <legend className="text-sm font-medium">Departmental scoring</legend>
+        {!framework?.departmentalWeights && <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={configureGroups} onChange={(event) => setConfigureGroups(event.target.checked)} />
+          Set separate percentages for Technical, Behavioral, and KPIs
+        </label>}
+        {configureGroups && <div className="grid grid-cols-3 gap-3">
+          {(["technical", "behavioral", "kpi"] as const).map((group) => <label key={group} className="text-sm capitalize">
+            {group === "kpi" ? "KPIs" : group} (%)
+            <input className="mt-1 w-full rounded-lg border border-slate-300 p-2" type="number" min="0" max="100" step="any" required value={groupWeights[group]} onChange={(event) => setGroupWeights((current) => ({ ...current, [group]: Number(event.target.value) }))} />
+          </label>)}
+        </div>}
+      </fieldset>}
       {error && (
         <p
           role="alert"
