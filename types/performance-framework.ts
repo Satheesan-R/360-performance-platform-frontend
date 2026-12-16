@@ -2,6 +2,7 @@ import type { Competency, Kpi } from "./framework-criteria";
 import type { RatingScale } from "./framework-scoring";
 
 export type FrameworkStatus = "draft" | "active" | "archived";
+export type DepartmentalWeights = Record<"technical" | "behavioral" | "kpi", number>;
 
 export interface FrameworkEmploymentType {
   _id: string;
@@ -12,6 +13,7 @@ export interface FrameworkEmploymentType {
 
 export interface PerformanceFramework {
   coreWeight?: number;
+  departmentalWeights?: DepartmentalWeights;
   _id: string;
   name: string;
   description: string;
@@ -29,6 +31,7 @@ export interface PerformanceFramework {
 
 export interface FrameworkInput {
   coreWeight?: number;
+  departmentalWeights?: DepartmentalWeights;
   enableCoreCompetencies?: boolean;
   name: string;
   description: string;
