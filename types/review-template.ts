@@ -45,6 +45,7 @@ export interface TemplateFramework {
   competencies: Competency[];
   kpis: Kpi[];
   applicableEmploymentTypeIds: (string | FrameworkEmploymentType)[];
+  applicableJobRoles?: string[];
   ratingScale: RatingScale | null;
 }
 export interface ReviewTemplate extends TemplateInput {

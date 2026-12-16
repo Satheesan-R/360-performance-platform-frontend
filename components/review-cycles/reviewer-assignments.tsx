@@ -29,7 +29,7 @@ export default function ReviewerAssignments({ participantIds, employees, roles, 
   };
   return <fieldset className="space-y-3 border-t border-slate-200 pt-4">
     <legend className="font-semibold">Reviewer Assignments ({assignments.length}/2000)</legend>
-    <p className="text-sm text-slate-500">Assignments are optional while drafting. Manager reviewers follow the participant?s reporting manager. You can save an incomplete list.</p>
+    <p className="text-sm text-slate-500">Assign a peer for each participant when Peer is enabled. At publication, Self uses the participant, Manager follows the reporting relationship, and Team Lead follows the participant’s team.</p>
     {loading ? <p role="status">Loading enabled reviewer roles?</p> : error ? <p role="alert">{error} <button type="button" className={button} onClick={onRetry}>Retry reviewer roles</button></p> : !roles.length ? <p>Select an approved template to load its enabled reviewer roles.</p> : <>
       {!participantIds.length ? <p>Select participants above to assign reviewers.</p> : <div className="grid gap-3 md:grid-cols-3">
         <label>Participant<select className={field} value={employeeId} onChange={event => { setParticipantId(event.target.value); setReviewerId(""); }}>

@@ -7,10 +7,11 @@ import { getApiErrorMessage } from "@/lib/api";
 import { getEmployees } from "@/services/employee.service";
 import { getActiveDepartments, type DepartmentOption } from "@/services/department.service";
 import ReviewerAssignments from "./reviewer-assignments";
+import CycleResults from "./cycle-results";
 import { getReviewTemplate, getReviewTemplates } from "@/services/review-template.service";
-import { getReviewCycle, getReviewCycles, saveReviewCycle } from "@/services/review-cycle.service";
+import { getReviewCycle, getReviewCycles, publishReviewCycle, saveReviewCycle } from "@/services/review-cycle.service";
 import type { CycleInput, CycleList, ReviewCycle, ReviewerRole } from "@/types/review-cycle";
-import type { TemplateListItem } from "@/types/review-template";
+import type { ReviewTemplate, TemplateListItem } from "@/types/review-template";
 import type { Employee } from "@/types/employee";
 
 const empty = (): CycleInput => ({ name: "", templateId: "", departmentIds: [], employeeIds: [], startDate: "", endDate: "", reviewerAssignments: [] });
@@ -25,7 +26,7 @@ export default function ReviewCycles() {
   const [templates, setTemplates] = useState<TemplateListItem[]>([]);
   const [departments, setDepartments] = useState<DepartmentOption[]>([]);
   const [employees, setEmployees] = useState<Employee[]>([]);
-  const [reviewerTemplate, setReviewerTemplate] = useState<{ id: string; roles: ReviewerRole[] } | null>(null);
+  const [reviewerTemplate, setReviewerTemplate] = useState<{ id: string; roles: ReviewerRole[]; template: ReviewTemplate } | null>(null);
   const [roleError, setRoleError] = useState("");
   const [roleRetry, setRoleRetry] = useState(0);
   const [ready, setReady] = useState(false);
@@ -39,6 +40,7 @@ export default function ReviewCycles() {
   const [message, setMessage] = useState("");
   const [search, setSearch] = useState("");
   const [designation, setDesignation] = useState("");
+  const [confirmPublication, setConfirmPublication] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -91,7 +93,7 @@ export default function ReviewCycles() {
     const id = values.templateId;
     getReviewTemplate(id, controller.signal).then(data => {
       if (!controller.signal.aborted) {
-        setReviewerTemplate({ id, roles: data.frameworkSnapshot?.enabledReviewers ?? [] });
+        setReviewerTemplate({ id, roles: data.frameworkSnapshot?.enabledReviewers ?? [], template: data });
         setRoleError("");
       }
     }).catch(error => { if (!controller.signal.aborted) setRoleError(getApiErrorMessage(error)); });
@@ -112,10 +114,18 @@ export default function ReviewCycles() {
   const template = templates.find(t => t._id === values.templateId);
   const allowedDepartments = (template?.departmentIds ?? []).map(value => typeof value === "string" ? value : (value as { _id: string })._id);
   const effectiveDepartments = values.departmentIds.length ? values.departmentIds : allowedDepartments;
+  const detail = reviewerTemplate?.id === values.templateId ? reviewerTemplate.template : undefined;
+  const types = detail?.employmentTypeIds.length
+    ? detail.employmentTypeIds
+    : detail?.frameworkSnapshot?.applicableEmploymentTypeIds.map((type) => typeof type === "string" ? type : type._id) ?? [];
+  const jobRoles = detail?.frameworkSnapshot?.applicableJobRoles?.map((title) => title.trim().toLowerCase()) ?? [];
   const departmentalEmployees = employees.filter((employee) =>
+    !!detail &&
     employee.user?.status === "active" &&
     (template?.targetRole === "all_employees" || employee.user.role === "department_manager") &&
-    (!effectiveDepartments.length || effectiveDepartments.includes(departmentId(employee) ?? "")),
+    (!effectiveDepartments.length || effectiveDepartments.includes(departmentId(employee) ?? "")) &&
+    (!jobRoles.length || jobRoles.includes(employee.jobTitle?.trim().toLowerCase() ?? "")) &&
+    (!types.length || types.includes(typeof employee.employmentTypeId === "string" ? employee.employmentTypeId : employee.employmentTypeId?._id ?? "")),
   );
   const designations = [...new Set(departmentalEmployees.flatMap((employee) =>
     employee.jobTitle?.trim() ? [employee.jobTitle.trim()] : [],
@@ -160,6 +170,24 @@ export default function ReviewCycles() {
     } finally { setBusy(false); }
   }
 
+  async function publish() {
+    if (!cycle) return;
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const draft = await saveReviewCycle({ ...values, name: values.name.trim() }, cycle);
+      setCycle(draft);
+      const published = await publishReviewCycle(draft);
+      setCycle(published);
+      setConfirmPublication(false);
+      setMessage("Cycle published. Reviewer tasks are available.");
+      setRefresh((value) => value + 1);
+    } catch (error) {
+      setError(getApiErrorMessage(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return <div className="space-y-6">
     <div className="flex flex-wrap items-center justify-between gap-4">
       <div><h1 className="text-2xl font-bold">Review Cycles</h1><p className="mt-2 text-slate-500">Prepare draft reviews using an admin-approved template.</p></div>
@@ -167,6 +195,7 @@ export default function ReviewCycles() {
     </div>
     {error && <div role="alert" className="rounded-lg bg-red-50 p-4 text-red-800">{error} <button className={button} disabled={busy} onClick={() => { setError(""); setRefresh(x => x + 1); }}>Retry loading</button></div>}
     {message && <p role="status" className="rounded-lg bg-green-50 p-4 text-green-800">{message}</p>}
+    {editing && cycle?.status === "published" && <CycleResults key={cycle._id} cycleId={cycle._id} employees={employees} />}
     {editing ? <form onSubmit={submit} className="space-y-5 rounded-xl border border-slate-200 bg-white p-6">
       <h2 className="text-lg font-bold">{cycle ? "Review cycle details" : "New draft cycle"}</h2>
       {readOnly && <p>This cycle is read-only because it is no longer a draft.</p>}
@@ -208,6 +237,12 @@ export default function ReviewCycles() {
           error={roleError} onRetry={() => setRoleRetry(value => value + 1)}
           assignments={values.reviewerAssignments ?? []} onChange={reviewerAssignments => setValues(value => ({ ...value, reviewerAssignments }))} />
         <button type="submit" className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white disabled:opacity-50" disabled={!template}>{busy ? "Saving..." : "Save draft"}</button>
+        {cycle && !confirmPublication && <button type="button" className={button} disabled={!template} onClick={() => setConfirmPublication(true)}>Review and publish</button>}
+        {cycle && confirmPublication && <div className="space-y-2 rounded-lg border p-4">
+          <p>Publish reviews for {values.employeeIds.length} selected participants? The current draft will be saved before creating their reviewer tasks.</p>
+          <button type="button" className={button} onClick={() => void publish()}>Confirm publication</button>
+          <button type="button" className={button} onClick={() => setConfirmPublication(false)}>Cancel</button>
+        </div>}
       </fieldset>
       <div className="flex flex-wrap gap-3">{cycle && <button type="button" className={button} disabled={busy} onClick={() => { void open(cycle._id); setRefresh(x => x + 1); }}>Reload saved draft (discard changes)</button>}
         {!cycle && conflict && <button type="button" className={button} disabled={busy} onClick={() => { setConflict(false); setRefresh(x => x + 1); }}>Reload options</button>}

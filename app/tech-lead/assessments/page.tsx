@@ -1,5 +1,5 @@
-import LeadershipArea from "@/components/dashboard/leadership-area";
+﻿import ReviewTasks from "@/components/review-cycles/review-tasks";
 
 export default function Page() {
-  return <LeadershipArea role="tech_lead" slug="assessments" />;
+  return <ReviewTasks />;
 }
