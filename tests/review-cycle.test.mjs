@@ -67,7 +67,7 @@ test("reviewer options follow enabled role eligibility without limiting reviewer
   const employees = [participant, employee("peer", "department_manager"), employee("lead", "tech_lead"), employee("manager", "admin"), employee("disabled", "department_manager", "disabled")];
   const ids = role => Array.from(eligibleReviewers(participant, role, employees), employee => employee._id);
   assert.deepEqual(ids("self"), ["person"]);
-  assert.deepEqual(ids("peer"), ["peer"]);
+  assert.deepEqual(ids("peer"), ["peer", "lead", "manager"]);
   assert.deepEqual(ids("tech_lead"), ["lead"]);
   assert.deepEqual(ids("manager"), ["manager"]);
   assert.equal(eligibleReviewers(undefined, "self", employees).length, 0);
@@ -75,11 +75,11 @@ test("reviewer options follow enabled role eligibility without limiting reviewer
   assert.equal(eligibleReviewers({ ...participant, managerId: "manager" }, "manager", employees)[0]._id, "manager");
 });
 
-test("duplicate reviewers and single-role slots are blocked while distinct peers are allowed", () => {
+test("each role has one slot and a reviewer may fill more than one role", () => {
   const peer = { employeeId: "person", reviewerEmployeeId: "peer", role: "peer" };
   assert.equal(assignmentConflict([peer], peer), true);
-  assert.equal(assignmentConflict([peer], { ...peer, role: "manager" }), true);
-  assert.equal(assignmentConflict([peer], { ...peer, reviewerEmployeeId: "another" }), false);
+  assert.equal(assignmentConflict([peer], { ...peer, role: "manager" }), false);
+  assert.equal(assignmentConflict([peer], { ...peer, reviewerEmployeeId: "another" }), true);
   const manager = { ...peer, role: "manager" };
   assert.equal(assignmentConflict([manager], { ...manager, reviewerEmployeeId: "another" }), true);
   assert.equal(assignmentConflict([peer], { ...peer, employeeId: "other" }), false);
