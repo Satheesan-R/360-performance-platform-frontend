@@ -757,7 +757,7 @@ export default function FrameworkOverview() {
         onClose={() => setPendingArchive(null)}
       >
         <h2 id="archive-framework-title" className="text-lg font-semibold">
-          Are you sure you want to delete this framework?
+          Archive this framework?
         </h2>
         <p id="archive-framework-description" className="mt-2 text-sm text-slate-600">
           <strong>{pendingArchive?.name}</strong> will move to Archived.
@@ -783,7 +783,7 @@ export default function FrameworkOverview() {
             disabled={archiving}
             onClick={() => void archive()}
           >
-            {archiving ? "Archiving…" : "Yes, delete"}
+            {archiving ? "Archiving…" : "Yes, archive"}
           </button>
         </div>
       </dialog>
