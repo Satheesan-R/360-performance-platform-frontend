@@ -41,7 +41,7 @@ export default function FrameworkNavigation() {
             key={item.href}
             href={item.href}
             aria-current={current ? "page" : active ? "location" : undefined}
-            className={`border-b-2 px-3 py-3 text-center text-sm font-semibold transition sm:px-4 lg:text-base ${active ? "border-blue-600 text-blue-700" : "border-transparent text-slate-900 hover:border-slate-300 hover:text-blue-700"}`}
+            className={`border-b-2 px-3 py-3 text-center text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 sm:px-4 lg:text-base ${active ? "border-blue-600 text-blue-700" : "border-transparent text-slate-900 hover:border-slate-300 hover:text-blue-700"}`}
           >
             <span className="hidden sm:inline">{item.label}</span>
             <span className="sm:hidden">{item.shortLabel}</span>
