@@ -66,6 +66,7 @@ export default function ScoringPreviewPanel({
       </p>
       <div className="mt-5 overflow-x-auto">
         <table className="w-full text-left text-sm">
+          <caption className="sr-only">Criterion scoring weights</caption>
           <thead>
             <tr>
               {[
