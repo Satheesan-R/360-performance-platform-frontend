@@ -16,9 +16,10 @@ export interface CriterionDraft {
 }
 
 function number(value: string, field: string) {
-  if (!value.trim() || !Number.isFinite(Number(value)))
+  const parsed = Number(value);
+  if (!value.trim() || !Number.isFinite(parsed))
     throw new Error(`${field} must be a number.`);
-  return Number(value);
+  return parsed;
 }
 
 export function criterionInput(
