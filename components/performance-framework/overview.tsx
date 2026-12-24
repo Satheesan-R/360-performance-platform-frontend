@@ -336,6 +336,29 @@ export function FrameworkForm({
       setError("Select no more than 100 employment types.");
       return;
     }
+    const parsedCoreWeight = Number(coreWeight);
+    if (
+      configureCore &&
+      (!coreWeight.trim() ||
+        !Number.isFinite(parsedCoreWeight) ||
+        parsedCoreWeight < 0 ||
+        parsedCoreWeight > 100)
+    ) {
+      setError("Core competency weight must be between 0 and 100%.");
+      return;
+    }
+    const groupValues = Object.values(groupWeights);
+    if (
+      configureGroups &&
+      groupValues.some(
+        (weight) => !Number.isFinite(weight) || weight < 0 || weight > 100,
+      )
+    ) {
+      setError(
+        "Technical, Behavioral, and KPI weights must each be between 0 and 100%.",
+      );
+      return;
+    }
     if (configureCore && configureGroups && Math.abs(Object.values(groupWeights).reduce((sum, weight) => sum + weight, 0) - 100) >= 0.000001) {
       setError("Technical, Behavioral, and KPI weights must total 100%.");
       return;
@@ -348,7 +371,7 @@ export function FrameworkForm({
         name: draft.name.trim(),
         description: draft.description.trim(),
         applicableJobRoles: roles,
-        ...(configureCore ? { coreWeight: Number(coreWeight) } : {}),
+        ...(configureCore ? { coreWeight: parsedCoreWeight } : {}),
         ...(configureCore && configureGroups ? { departmentalWeights: groupWeights } : {}),
         ...(enableCore ? { enableCoreCompetencies: true } : {}),
       };
